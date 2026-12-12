@@ -24,7 +24,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 
 import javax.annotation.Nullable;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
@@ -50,19 +49,12 @@ public class NBTIngredient implements CustomIngredient {
     private final CompoundTag nbt;
     private final NbtPredicate predicate;
     private final boolean partial;
-    private final ItemStack[] stacks;
 
     public NBTIngredient(HolderSet<Item> items, CompoundTag nbt, boolean partial) {
         this.items = items;
         this.nbt = nbt;
         this.predicate = new NbtPredicate(nbt);
         this.partial = partial;
-        DataComponentPatch patch = DataComponentPatch.builder()
-                .set(DataComponents.CUSTOM_DATA, CustomData.of(nbt))
-                .build();
-        this.stacks = items.stream()
-                .map(i -> new ItemStack(i, 1, patch))
-                .toArray(ItemStack[]::new);
     }
 
     @Override
@@ -84,7 +76,11 @@ public class NBTIngredient implements CustomIngredient {
     }
 
     public List<ItemStack> getMatchingStacks() {
-        return Arrays.stream(this.stacks).toList();
+        // built on demand: item components are not bound yet while recipes are loading
+        DataComponentPatch patch = DataComponentPatch.builder()
+                .set(DataComponents.CUSTOM_DATA, CustomData.of(nbt))
+                .build();
+        return items.stream().map(i -> new ItemStack(i, 1, patch)).toList();
     }
 
     @Override

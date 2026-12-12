@@ -7,8 +7,8 @@ import java.util.TreeSet;
 
 /** Serializable report. Game validation is explicitly separate from format validation. */
 public final class PackConversionPlan {
-    public final String sourceVersion = "1.20.1";
-    public final List<String> targetVersions = List.of("1.20.1", "1.21.1");
+    public String sourceVersion = "1.20.1";
+    public final List<String> targetVersions = List.of("26.3");
     public final String source;
     public int baseFiles;
     public int overlayFiles;

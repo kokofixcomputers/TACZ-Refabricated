@@ -198,3 +198,10 @@ Render states no longer reference entities, so `LivingEntityRendererMixin` store
 - Smith recipe materials with `"type"` custom ingredients (e.g. tacz:nbt) decode again. Not yet tested with a pack.
 - First-person bedrock particles: clock/ticker/camera-state registrations from the excluded SBM client
   initializer are now made in TaCZFabricClient. Not yet verified in game.
+
+## Session 11 (2026-12-12)
+- `/tacz convert universal` now outputs a `compat_26_3` overlay from 1.20.1 or 1.21.1 packs (string ingredients,
+  data-fixed item components, 1.21.1 overlay merged). Tested on a dev server with two synthetic packs: both
+  converted and loaded. Not tested with a real third-party pack, and no crafting was done in game.
+- Fixed: `tacz:nbt` ingredients built ItemStacks during recipe loading ("Components not bound yet"), which
+  stopped the server from loading.

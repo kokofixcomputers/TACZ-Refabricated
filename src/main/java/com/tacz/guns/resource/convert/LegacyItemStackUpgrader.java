@@ -19,7 +19,8 @@ import net.minecraft.world.item.ItemStack;
 /** Upgrades complete stacks; recipe predicates deliberately use separate adapters. */
 public final class LegacyItemStackUpgrader {
     public static final int SOURCE_DATA_VERSION = 3465;
-    public static final int TARGET_DATA_VERSION = 3955;
+    public static final int MODERN_SOURCE_DATA_VERSION = 3955;
+    public static final int TARGET_DATA_VERSION = net.minecraft.SharedConstants.getCurrentVersion().dataVersion().version();
     private final RegistryOps<JsonElement> ops;
 
     public LegacyItemStackUpgrader(HolderLookup.Provider registries) {
@@ -60,6 +61,26 @@ public final class LegacyItemStackUpgrader {
         return upgradeTag(legacy, 0, report, path).json();
     }
 
+    /** Upgrades a 1.21.1 {@code {id, count, components}} stack to the running version. */
+    public JsonObject upgradeModern(JsonObject item, PackConversionPlan report, String path) {
+        if (!item.has("id")) throw new IllegalArgumentException("Item stack is missing id");
+        JsonObject input = item.deepCopy();
+        if (!input.has("count")) input.addProperty("count", 1);
+        JsonObject output = DataFixers.getDataFixer().update(References.ITEM_STACK,
+                new Dynamic<JsonElement>(JsonOps.INSTANCE, input), MODERN_SOURCE_DATA_VERSION, TARGET_DATA_VERSION)
+                .getValue().getAsJsonObject();
+        ConversionValidation.validate(ItemStack.CODEC, ops, output, report, path);
+        return output;
+    }
+
+    public JsonObject upgradeModernComponents(String itemId, JsonObject components, PackConversionPlan report, String path) {
+        JsonObject stack = new JsonObject();
+        stack.addProperty("id", itemId);
+        stack.add("components", components);
+        JsonObject output = upgradeModern(stack, report, path);
+        return output.has("components") ? output.getAsJsonObject("components") : new JsonObject();
+    }
+
     public JsonObject upgradeComponents(String itemId, JsonElement nbt) {
         return upgradeComponents(itemId, nbt, null, "$");
     }
@@ -84,7 +105,7 @@ public final class LegacyItemStackUpgrader {
         if (legacy.contains("ForgeCaps")) throw new IllegalArgumentException("Forge capability data requires a mod-specific adapter");
         int count = legacy.contains("Count") ? legacy.getIntOr("Count", 0) : 1;
         if (depth > 0 && legacy.getStringOr("id", "").equals("minecraft:air") && count == 0) return new UpgradedStack(new CompoundTag(), new JsonObject());
-        if (count < 1 || count > 99) throw new IllegalArgumentException("Item count is outside the 1.21.1 codec range 1..99: " + count);
+        if (count < 1 || count > 99) throw new IllegalArgumentException("Item count is outside the codec range 1..99: " + count);
         CompoundTag input = legacy.copy();
         if (input.contains("tag")) {
             CompoundTag tag = input.getCompoundOrEmpty("tag");
