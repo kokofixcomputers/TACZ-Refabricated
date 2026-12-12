@@ -1,5 +1,6 @@
 package com.tacz.guns.client.event;
 
+import com.tacz.guns.config.ServerConfig;
 import cn.sh1rocu.tacz.api.event.ClientPlayerNetworkEvent;
 import com.tacz.guns.api.client.event.SwapItemWithOffHand;
 import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator;
@@ -25,7 +26,9 @@ public class InventoryEvent {
 
     public static void onPlayerChangeSelect(Minecraft client, boolean isPhaseEnd) {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null) {
+        // Leaving a server unloads its synced config a moment before the player is gone,
+        // and drawing a gun reads that config
+        if (player == null || !ServerConfig.SERVER_CONFIG_SPEC.isLoaded()) {
             return;
         }
         Inventory inventory = player.getInventory();
