@@ -215,4 +215,4 @@ Render states no longer reference entities, so `LivingEntityRendererMixin` store
 - Gun packs declaring `[26.3]` are also accepted on 26.4; the old-pack converter still writes 26.3 data.
 - Carry On and Shoulder Surfing have no 26.4 builds yet; their integration compiles against the 26.3 jars.
 - Checked: compiles, dev server reaches "Done", client starts and `TACZ_MIXIN_AUDIT=1` reports no errors.
-  Gameplay, rendering and GUIs have not been tested in game on 26.4.
+  In-game spot check on 26.4: things still work (not every feature was checked one by one).
