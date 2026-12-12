@@ -4,20 +4,19 @@ import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.client.other.ThirdPersonManager;
 import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.client.resource.GunDisplayInstance;
-import com.tacz.guns.compat.playeranimator.PlayerAnimatorCompat;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
 public class InnerThirdPersonManager {
     public static void setRotationAnglesHead(LivingEntity entityIn, ModelPart rightArm, ModelPart leftArm, ModelPart body, ModelPart head, float limbSwingAmount) {
-        if (AnimationRenderContext.isFirstPersonHand(entityIn) || !PlayerAnimatorCompat.canPlayAnimation(entityIn)) {
+        if (AnimationRenderContext.isFirstPersonHand(entityIn) || false /* STAGE3: !PlayerAnimatorCompat.canPlayAnimation */) {
             return;
         }
         if (entityIn instanceof IGunOperator operator) {
             ItemStack mainHandItem = entityIn.getMainHandItem();
             TimelessAPI.getGunDisplay(mainHandItem).ifPresent(display -> {
-                if (!PlayerAnimatorCompat.hasPlayerAnimator3rd(entityIn, display)) {
+                { // STAGE3: PlayerAnimatorCompat.hasPlayerAnimator3rd
                     playVanillaAnimation(entityIn, rightArm, leftArm, body, head, operator, display);
                 }
             });

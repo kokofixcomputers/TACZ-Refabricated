@@ -22,9 +22,9 @@ import com.tacz.guns.client.resource.pojo.model.BedrockVersion;
 import com.tacz.guns.compat.ar.ARCompat;
 import com.tacz.guns.util.RenderHelper;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import com.github.mcmodderanchor.simplebedrockmodel.v1.client.render.SbmBufferSource;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -194,7 +194,7 @@ public class BedrockGunModel extends BedrockAnimatedModel {
     private static boolean checkShowMuzzle(BedrockPart bedrockPart, ItemStack attachmentItem) {
         IAttachment iAttachment = IAttachment.getIAttachmentOrNull(attachmentItem);
         if (iAttachment != null) {
-            ResourceLocation attachmentId = iAttachment.getAttachmentId(attachmentItem);
+            Identifier attachmentId = iAttachment.getAttachmentId(attachmentItem);
             var attachmentIndex = TimelessAPI.getClientAttachmentIndex(attachmentId);
             if (attachmentIndex.isPresent()) {
                 bedrockPart.visible = attachmentIndex.get().isShowMuzzle();
@@ -229,7 +229,7 @@ public class BedrockGunModel extends BedrockAnimatedModel {
             }
 
             @Override
-            public void render(PoseStack poseStack, VertexConsumer vertexBuffer, ItemDisplayContext transformType, int light, int overlay, MultiBufferSource bufferSource) {
+            public void render(PoseStack poseStack, VertexConsumer vertexBuffer, ItemDisplayContext transformType, int light, int overlay, SbmBufferSource bufferSource) {
                 if (bedrockPart.visible) {
                     bedrockPart.compile(poseStack.last(), vertexBuffer, light, overlay, 1.0F, 1.0F, 1.0F, 1.0F);
                     for (BedrockPart part : bedrockPart.children) {
@@ -262,7 +262,7 @@ public class BedrockGunModel extends BedrockAnimatedModel {
         render(matrixStack, gunItem, transformType, renderType, light, overlay, 1.0F, 1.0F, 1.0F, 1.0F);
     }
 
-    public void render(PoseStack matrixStack, ItemStack gunItem, ItemDisplayContext transformType, RenderType renderType, int light, int overlay, MultiBufferSource bufferSource) {
+    public void render(PoseStack matrixStack, ItemStack gunItem, ItemDisplayContext transformType, RenderType renderType, int light, int overlay, SbmBufferSource bufferSource) {
         render(matrixStack, gunItem, transformType, renderType, light, overlay, 1.0F, 1.0F, 1.0F, 1.0F, bufferSource);
     }
 
@@ -270,7 +270,7 @@ public class BedrockGunModel extends BedrockAnimatedModel {
         render(matrixStack, gunItem, transformType, renderType, light, overlay, red, green, blue, alpha, RenderHelper.getBufferSource(transformType));
     }
 
-    public void render(PoseStack matrixStack, ItemStack gunItem, ItemDisplayContext transformType, RenderType renderType, int light, int overlay, float red, float green, float blue, float alpha, MultiBufferSource bufferSource) {
+    public void render(PoseStack matrixStack, ItemStack gunItem, ItemDisplayContext transformType, RenderType renderType, int light, int overlay, float red, float green, float blue, float alpha, SbmBufferSource bufferSource) {
         IGun iGun = IGun.getIGunOrNull(gunItem);
         if (iGun == null) {
             return;
@@ -310,10 +310,6 @@ public class BedrockGunModel extends BedrockAnimatedModel {
             BeamRenderer.renderLaserBeam(gunItem, matrixStack, transformType, laserBeamPaths, bufferSource);
         }
 
-		if (alpha >= 1.0F && ARCompat.shouldAccelerate()) {
-			renderAccelerated(matrixStack, gunItem, transformType, renderType, light, overlay, bufferSource);
-			return;
-		}
 
         // 镜子需要先渲染，写入模板值
         ItemStack attachmentItem = currentAttachmentItem.get(AttachmentType.SCOPE);
@@ -330,94 +326,13 @@ public class BedrockGunModel extends BedrockAnimatedModel {
                 Optional<ClientAttachmentIndex> attachmentIndex = TimelessAPI.getClientAttachmentIndex(iAttachment.getAttachmentId(attachmentItem));
                 attachmentIndex.ifPresent(index -> {
                     if (index.isScope()) { // 组合镜
-                        RenderHelper.enableItemEntityStencilTest();
-                        RenderSystem.stencilFunc(GL11.GL_GREATER, 127, 0xFF);
                     }
                 });
             }
         }
-        RenderSystem.stencilOp(GL11.GL_KEEP, GL11.GL_KEEP, GL11.GL_KEEP);
         super.render(matrixStack, transformType, renderType, light, overlay, red, green, blue, alpha, bufferSource);
-        RenderHelper.disableItemEntityStencilTest();
-        RenderSystem.clearStencil(0);
-        RenderSystem.clear(GL11.GL_STENCIL_BUFFER_BIT, Minecraft.ON_OSX);
     }
 
-	public void renderAccelerated(PoseStack matrixStack, ItemStack gunItem, ItemDisplayContext transformType, RenderType renderType, int light, int overlay, MultiBufferSource bufferSource) {
-		// 镜子需要先渲染，写入模板值
-		var attachmentItem = currentAttachmentItem.get(AttachmentType.SCOPE);
-		var iAttachment = IAttachment.getIAttachmentOrNull(attachmentItem);
-		var useStencil = false;
-
-		// 获取先前的层前/层后任务, 防止覆盖
-		Runnable before = ARCompat.getRenderBeforeFunction();
-		Runnable after = ARCompat.getRenderAfterFunction();
-
-		if (scopePosPath != null && attachmentItem != null && !attachmentItem.isEmpty()) {
-			matrixStack.pushPose();
-
-			for (BedrockPart bedrockPart : scopePosPath) {
-				bedrockPart.translateAndRotateAndScale(matrixStack);
-			}
-
-			AttachmentRender.renderAttachment(attachmentItem, currentGunItem, AttachmentType.SCOPE, matrixStack, transformType, light, overlay, bufferSource, this::delegateRender);
-			matrixStack.popPose();
-
-			// 开启模板测试，因为镜内不渲染枪体
-			if (iAttachment != null) {
-				var attachmentIndex = TimelessAPI.getClientAttachmentIndex(iAttachment.getAttachmentId(attachmentItem));
-
-				// 这里不用ifPresent是因为需要设置useStencil, lambda无法设置局部变量
-				if (attachmentIndex.isPresent()) {
-					// 如果有attachment, 则设置层前任务开启模板缓冲区设置对应的模板函数
-					ARCompat.setRenderBeforeFunction(() -> {
-						// 先执行被覆盖的层前方法
-						before.run();
-
-						// 获取实际的attachmentIndex
-						var index = attachmentIndex.get();
-
-						if (index.isScope()) { // 组合镜
-							RenderHelper.enableItemEntityStencilTest();
-							RenderSystem.stencilFunc(GL11.GL_GREATER, 127, 0xFF);
-						}
-
-						// 设置不改变任何模板值, 这里本来是无论是否有attachment都要执行的, 但是如果不执行到这里模板测试自然不会开启
-						// 也就无论如何都不会改变模板值, 所以一同在此处设置应该也没有问题
-						RenderSystem.stencilOp(GL11.GL_KEEP, GL11.GL_KEEP, GL11.GL_KEEP);
-					});
-
-					// 确认使用层前行为, 应在渲染完毕后重置层前行为
-					useStencil = true;
-				}
-			}
-		}
-
-		ARCompat.setRenderLayer(-943 + 3);
-
-		// 设置层后任务
-		ARCompat.setRenderAfterFunction(() -> {
-			// 关闭模板测试
-			RenderHelper.disableItemEntityStencilTest();
-			// 重置模板缓冲区
-			RenderSystem.clearStencil(0);
-			RenderSystem.clear(GL11.GL_STENCIL_BUFFER_BIT, Minecraft.ON_OSX);
-
-			// 最后执行被覆盖的层后方法
-			after.run();
-		});
-
-		super.render(matrixStack, transformType, renderType, light, overlay, 1.0F, 1.0F, 1.0F, 1.0F, bufferSource);
-
-		// 重置层和层后任务, 还原现场
-		ARCompat.resetRenderLayer();
-		ARCompat.resetRenderAfterFunction();
-
-		// 如果使用了层前行为, 则进行重置, 还原现场
-		if (useStencil) {
-			ARCompat.resetRenderBeforeFunction();
-		}
-	}
 
     @Nullable
     private IFunctionalRenderer ammoHiddenRender(BedrockPart bedrockPart, Predicate<IGun> predicate) {

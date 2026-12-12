@@ -1,5 +1,6 @@
 package com.tacz.guns.client.model.functional;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -15,9 +16,9 @@ import com.tacz.guns.compat.iris.IrisCompat;
 import com.tacz.guns.resource.pojo.data.gun.GunData;
 import com.tacz.guns.util.RenderHelper;
 import com.tacz.guns.util.time.GunTime;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import com.github.mcmodderanchor.simplebedrockmodel.v1.client.render.SbmBufferSource;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix3f;
@@ -48,14 +49,14 @@ public class ShellRender implements IFunctionalRenderer {
         SHELL_QUEUE.offerLast(new Data(GunTime.nowMillis(), vector3f));
     }
 
-    private void renderShell(GunDisplayInstance display, GunData gunData, PoseStack poseStack, BedrockGunModel gunModel, MultiBufferSource bufferSource) {
+    private void renderShell(GunDisplayInstance display, GunData gunData, PoseStack poseStack, BedrockGunModel gunModel, SbmBufferSource bufferSource) {
         ShellEjection shellEjection = display.getShellEjection();
         if (shellEjection == null) {
             SHELL_QUEUE.clear();
             return;
         }
         BedrockAmmoModel model = display.getShellModel();
-        ResourceLocation location = display.getShellTextureLocation();
+        Identifier location = display.getShellTextureLocation();
         if (model == null || location == null) {
             var ammoIndex = TimelessAPI.getClientAmmoIndex(gunData.getAmmoId()).orElse(null);
             if (ammoIndex == null) {
@@ -68,7 +69,7 @@ public class ShellRender implements IFunctionalRenderer {
             return;
         }
         BedrockAmmoModel shellModel = model;
-        ResourceLocation shellTexture = location;
+        Identifier shellTexture = location;
         long lifeTime = (long) (shellEjection.getLivingTime() * 1000);
 
         checkShellQueue(lifeTime);
@@ -91,7 +92,7 @@ public class ShellRender implements IFunctionalRenderer {
         });
     }
 
-    private void renderSingleShell(ItemDisplayContext transformType1, int light, int overlay, Data data, Vector3f initialVelocity, Vector3f acceleration, Vector3f angularVelocity, BedrockAmmoModel model, ResourceLocation location, MultiBufferSource bufferSource) {
+    private void renderSingleShell(ItemDisplayContext transformType1, int light, int overlay, Data data, Vector3f initialVelocity, Vector3f acceleration, Vector3f angularVelocity, BedrockAmmoModel model, Identifier location, SbmBufferSource bufferSource) {
         // 再检查一次
         if (data.epoch != GunTime.epoch() || data.normal == null && data.pose == null) {
             return;
@@ -116,12 +117,12 @@ public class ShellRender implements IFunctionalRenderer {
         double xw = time * angularVelocity.x();
         double yw = time * angularVelocity.y();
         double zw = time * angularVelocity.z();
-        poseStack2.mulPose(Axis.XN.rotationDegrees((float) xw));
-        poseStack2.mulPose(Axis.YN.rotationDegrees((float) yw));
-        poseStack2.mulPose(Axis.ZP.rotationDegrees((float) zw));
+        poseStack2.rotate(Axis.XN.rotationDegrees((float) xw));
+        poseStack2.rotate(Axis.YN.rotationDegrees((float) yw));
+        poseStack2.rotate(Axis.ZP.rotationDegrees((float) zw));
         poseStack2.translate(0, -1.5, 0);
 
-        model.render(poseStack2, transformType1, RenderType.entityCutout(location), light, overlay, bufferSource);
+        model.render(poseStack2, transformType1, RenderTypes.entityCutout(location), light, overlay, bufferSource);
     }
 
     private void checkShellQueue(long lifeTime) {
@@ -140,7 +141,7 @@ public class ShellRender implements IFunctionalRenderer {
     }
 
     @Override
-    public void render(PoseStack poseStack, VertexConsumer vertexBuffer, ItemDisplayContext transformType, int light, int overlay, MultiBufferSource bufferSource) {
+    public void render(PoseStack poseStack, VertexConsumer vertexBuffer, ItemDisplayContext transformType, int light, int overlay, SbmBufferSource bufferSource) {
         if (IrisCompat.isRenderShadow()) {
             return;
         }

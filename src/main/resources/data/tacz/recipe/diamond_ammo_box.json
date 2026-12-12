@@ -4,7 +4,9 @@
     "id": "tacz:ammo_box",
     "count": 1,
     "components": {
-      "minecraft:custom_data": "{Level:2}"
+      "minecraft:custom_data": {
+        "Level": 2
+      }
     }
   },
   "pattern": [
@@ -13,11 +15,7 @@
     "PPP"
   ],
   "key": {
-    "I": {
-      "tag": "c:gems/diamond"
-    },
-    "P": {
-      "tag": "minecraft:planks"
-    }
+    "I": "#c:gems/diamond",
+    "P": "#minecraft:planks"
   }
 }

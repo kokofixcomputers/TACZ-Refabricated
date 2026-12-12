@@ -4,7 +4,9 @@
     "id": "tacz:workbench_a",
     "count": 1,
     "components": {
-      "minecraft:custom_data": "{BlockId:\"tacz:ammo_workbench\"}"
+      "minecraft:custom_data": {
+        "BlockId": "tacz:ammo_workbench"
+      }
     }
   },
   "pattern": [
@@ -12,14 +14,8 @@
     "IB"
   ],
   "key": {
-    "C": {
-      "tag": "c:ingots/copper"
-    },
-    "I": {
-      "tag": "c:ingots/iron"
-    },
-    "B": {
-      "item": "tacz:ammo_box"
-    }
+    "C": "#c:ingots/copper",
+    "I": "#c:ingots/iron",
+    "B": "tacz:ammo_box"
   }
 }

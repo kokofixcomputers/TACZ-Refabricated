@@ -11,8 +11,8 @@ import com.tacz.guns.config.client.RenderConfig;
 import com.tacz.guns.config.util.GunPegboardItemConfigRead;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.util.LightCoordsUtil;
+import com.github.mcmodderanchor.simplebedrockmodel.v1.client.render.SbmBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -26,7 +26,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-public class GunDisplayCaseRenderer implements BlockEntityRenderer<GunDisplayCaseBlockEntity> {
+public class GunDisplayCaseRenderer extends TaczBlockEntityRenderer<GunDisplayCaseBlockEntity> {
     private static final double ITEM_OFFSET = 0.4375D - 3.0D / 16.0D;
     private static final float PREVIEW_ALPHA = 0.65F;
 
@@ -34,15 +34,12 @@ public class GunDisplayCaseRenderer implements BlockEntityRenderer<GunDisplayCas
     }
 
     @Override
-    public void render(GunDisplayCaseBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
+    public void render(GunDisplayCaseBlockEntity blockEntity, float partialTick, PoseStack poseStack, SbmBufferSource buffer, int packedLight, int packedOverlay) {
         Direction facing = blockEntity.getBlockState().getValue(GunDisplayCaseBlock.FACING);
-        var movingDisplay = DisplayGunMeshGroup.movingDisplay(blockEntity, partialTick, displayItemLight(), packedOverlay);
+        // STAGE2: DisplayGunMeshGroup (SBM mesh fast path) not ported; all items use the regular item path.
         for (int slot = 0; slot < GunDisplayCaseBlockEntity.SLOT_COUNT; slot++) {
             ItemStack stack = blockEntity.getItem(slot);
             if (stack.isEmpty()) {
-                continue;
-            }
-            if (DisplayGunMeshGroup.tryRender(blockEntity, slot, packedOverlay, movingDisplay)) {
                 continue;
             }
             int row = slot / GunDisplayCaseBlockEntity.GRID_SIZE;
@@ -54,7 +51,7 @@ public class GunDisplayCaseRenderer implements BlockEntityRenderer<GunDisplayCas
         renderPlacementPreview(blockEntity, poseStack, buffer, packedLight, packedOverlay);
     }
 
-    private static void renderPlacementPreview(GunDisplayCaseBlockEntity blockEntity, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
+    private static void renderPlacementPreview(GunDisplayCaseBlockEntity blockEntity, PoseStack poseStack, SbmBufferSource buffer, int packedLight, int packedOverlay) {
         if (blockEntity.getBlockState().getValue(GunDisplayCaseBlock.LOCKED)) {
             return;
         }
@@ -86,16 +83,13 @@ public class GunDisplayCaseRenderer implements BlockEntityRenderer<GunDisplayCas
         renderCaseItem(preview, level, facing, x, y, 0, poseStack, buffer, displayItemLight(), packedOverlay, PREVIEW_ALPHA);
     }
 
-    private static void renderCaseItem(ItemStack stack, Level level, Direction facing, double x, double y, int rotation, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay, float alpha) {
+    private static void renderCaseItem(ItemStack stack, Level level, Direction facing, double x, double y, int rotation, PoseStack poseStack, SbmBufferSource buffer, int packedLight, int packedOverlay, float alpha) {
         poseStack.pushPose();
         DisplayItemTransforms.apply(poseStack, facing, x, y, ITEM_OFFSET, rotation);
         if (alpha < 1.0F) {
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha);
             ItemPreviewRenderContext.setAlpha(alpha);
         }
-        DisplayItemRenderContext.render(() -> Minecraft.getInstance().getItemRenderer().renderStatic(
+        DisplayItemRenderContext.render(() -> com.tacz.guns.client.renderer.item.TaczItemRenderers.renderStatic(
                 stack,
                 ItemDisplayContext.FIXED,
                 packedLight,
@@ -107,14 +101,12 @@ public class GunDisplayCaseRenderer implements BlockEntityRenderer<GunDisplayCas
         ));
         if (alpha < 1.0F) {
             ItemPreviewRenderContext.setAlpha(1.0F);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            RenderSystem.disableBlend();
         }
         poseStack.popPose();
     }
 
     private static int displayItemLight() {
-        return LightTexture.pack(15, 15);
+        return LightCoordsUtil.pack(15, 15);
     }
 
     @Override
@@ -123,7 +115,7 @@ public class GunDisplayCaseRenderer implements BlockEntityRenderer<GunDisplayCas
     }
 
     @Override
-    public boolean shouldRenderOffScreen(GunDisplayCaseBlockEntity blockEntity) {
+    public boolean shouldRenderOffScreen() {
         return true;
     }
 

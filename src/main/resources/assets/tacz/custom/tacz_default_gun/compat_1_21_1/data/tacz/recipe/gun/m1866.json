@@ -1,21 +1,15 @@
 {
   "materials": [
     {
-      "item": {
-        "tag": "c:ingots/iron"
-      },
+      "item": "#c:ingots/iron",
       "count": 24
     },
     {
-      "item": {
-        "tag": "c:ingots/copper"
-      },
+      "item": "#c:ingots/copper",
       "count": 10
     },
     {
-      "item": {
-        "tag": "minecraft:logs"
-      },
+      "item": "#minecraft:logs",
       "count": 8
     }
   ],

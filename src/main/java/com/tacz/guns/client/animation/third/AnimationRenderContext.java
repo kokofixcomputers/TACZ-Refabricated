@@ -26,6 +26,11 @@ public final class AnimationRenderContext implements AutoCloseable {
         return false;
     }
 
+    /** 26.x models receive render state instead of the entity, so only "is any hand draw in progress" is knowable. */
+    public static boolean isFirstPersonHandActive() {
+        return CURRENT.get() != null;
+    }
+
     @Override
     public void close() {
         if (previous == null) {

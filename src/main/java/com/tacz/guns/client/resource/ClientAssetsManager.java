@@ -34,10 +34,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.resource.IdentifiableResourceReloadListener;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.block.model.ItemTransform;
-import net.minecraft.client.renderer.block.model.ItemTransforms;
+import net.minecraft.client.resources.model.cuboid.ItemTransform;
+import net.minecraft.client.resources.model.cuboid.ItemTransforms;
 import net.minecraft.resources.FileToIdConverter;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.ItemStack;
@@ -49,6 +49,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import net.minecraft.server.packs.resources.PreparableReloadListener.SharedState;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
@@ -60,7 +61,7 @@ import java.util.function.Consumer;
 @Environment(EnvType.CLIENT)
 public enum ClientAssetsManager {
     INSTANCE;
-    public static final Gson GSON = new GsonBuilder().registerTypeAdapter(ResourceLocation.class, new ResourceLocation.Serializer())
+    public static final Gson GSON = new GsonBuilder().registerTypeAdapter(Identifier.class, new com.github.mcmodderanchor.simplebedrockmodel.v1.common.resource.IdentifierSerializer())
             .registerTypeAdapter(CubesItem.class, new CubesItem.Deserializer())
             .registerTypeAdapter(Vector3f.class, new Vector3fSerializer())
             .registerTypeAdapter(CommonTransformObject.class, new CommonTransformObject.Serializer())
@@ -117,16 +118,23 @@ public enum ClientAssetsManager {
             gltfAnimation = register(new GltfManager());
             scriptManager = register(new ScriptManager(new FileToIdConverter("scripts", ".lua"), libList));
             packInfo = register(new PackInfoManager());
+            final java.util.List<Identifier> indexDeps = listeners.stream().map(IdentifiableResourceReloadListener::getFabricId).toList();
             register(new IdentifiableResourceReloadListener() {
-                static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(GunMod.MOD_ID, "client_index_manager_reload");
+                static final Identifier ID = Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "client_index_manager_reload");
+
+                // 索引必须在所有显示/模型/动画等管理器应用完成之后再构建
+                @Override
+                public java.util.Collection<Identifier> getFabricDependencies() {
+                    return indexDeps;
+                }
 
                 @Override
-                public ResourceLocation getFabricId() {
+                public Identifier getFabricId() {
                     return ID;
                 }
 
                 @Override
-                public CompletableFuture<Void> reload(PreparationBarrier barrier, ResourceManager resourceManager, ProfilerFiller preparationsProfiler, ProfilerFiller reloadProfiler, Executor backgroundExecutor, Executor gameExecutor) {
+                public CompletableFuture<Void> reload(SharedState currentReload, Executor taskExecutor, PreparationBarrier barrier, Executor gameExecutor) {
                     return barrier.wait(Void.TYPE).thenRunAsync(ClientIndexManager::reload, gameExecutor);
                 }
             });
@@ -140,64 +148,64 @@ public enum ClientAssetsManager {
     }
 
     @Nullable
-    public GunDisplay getGunDisplay(ResourceLocation id) {
+    public GunDisplay getGunDisplay(Identifier id) {
         return gunDisplay.getData(id);
     }
 
-    public @Nullable AdsPreset getAdsPreset(ResourceLocation id) {
+    public @Nullable AdsPreset getAdsPreset(Identifier id) {
         return adsPresets.getData(id);
     }
 
-    public Set<Map.Entry<ResourceLocation, GunDisplay>> getGunDisplays() {
+    public Set<Map.Entry<Identifier, GunDisplay>> getGunDisplays() {
         return gunDisplay.getAllData().entrySet();
     }
 
-    public Set<ResourceLocation> getGunDisplayIds() {
+    public Set<Identifier> getGunDisplayIds() {
         return gunDisplay.getAllData().keySet();
     }
 
     @Nullable
-    public AttachmentDisplay getAttachmentDisplay(ResourceLocation id) {
+    public AttachmentDisplay getAttachmentDisplay(Identifier id) {
         return attachmentDisplay.getData(id);
     }
 
     @Nullable
-    public AttachmentDisplay getAttachmentVariantDisplay(ResourceLocation id) {
+    public AttachmentDisplay getAttachmentVariantDisplay(Identifier id) {
         return attachmentVariantDisplay.getData(id);
     }
 
     @Nullable
-    public AttachmentDisplay getSlotAdapterDisplay(ResourceLocation id) {
+    public AttachmentDisplay getSlotAdapterDisplay(Identifier id) {
         return slotAdapterDisplay.getData(id);
     }
 
     @Nullable
-    public AmmoDisplay getAmmoDisplay(ResourceLocation id) {
+    public AmmoDisplay getAmmoDisplay(Identifier id) {
         return ammoDisplay.getData(id);
     }
 
     @Nullable
-    public BlockDisplay getBlockDisplay(ResourceLocation id) {
+    public BlockDisplay getBlockDisplay(Identifier id) {
         return blockDisplay.getData(id);
     }
 
     @Nullable
-    public BedrockModelPOJO getBedrockModelPOJO(ResourceLocation id) {
+    public BedrockModelPOJO getBedrockModelPOJO(Identifier id) {
         return bedrockModel.getData(id);
     }
 
     @Nullable
-    public BedrockAnimationFile getBedrockAnimations(ResourceLocation id) {
+    public BedrockAnimationFile getBedrockAnimations(Identifier id) {
         return bedrockAnimation.getData(id);
     }
 
     @Nullable
-    public LuaTable getScript(ResourceLocation id) {
+    public LuaTable getScript(Identifier id) {
         return scriptManager.getScript(id);
     }
 
     @Nullable
-    public AnimationStructure getGltfAnimation(ResourceLocation id) {
+    public AnimationStructure getGltfAnimation(Identifier id) {
         return gltfAnimation.getGltfAnimation(id);
     }
 
@@ -211,7 +219,7 @@ public enum ClientAssetsManager {
     }
 
     @Nullable
-    public PackInfo getPackInfo(@Nullable ResourceLocation namespace) {
+    public PackInfo getPackInfo(@Nullable Identifier namespace) {
         if (namespace == null) {
             return null;
         }

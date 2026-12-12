@@ -23,23 +23,10 @@ import java.util.concurrent.Executor;
 
 @Mixin(ReloadableServerResources.class)
 public abstract class ReloadableResourcesMixin {
-    @Unique
-    private static ReloadableServerResources tacz$serverResources;
-
-    @Inject(method = "method_58296", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/packs/resources/SimpleReloadInstance;create(Lnet/minecraft/server/packs/resources/ResourceManager;Ljava/util/List;Ljava/util/concurrent/Executor;Ljava/util/concurrent/Executor;Ljava/util/concurrent/CompletableFuture;Z)Lnet/minecraft/server/packs/resources/ReloadInstance;", shift = At.Shift.BEFORE))
-    private static void tacz$loadResources(CallbackInfoReturnable<CompletableFuture<ReloadableServerResources>> cir, @Local ReloadableServerResources reloadableServerResources) {
-        tacz$serverResources = reloadableServerResources;
-    }
-
-    @ModifyArg(method = "method_58296", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/packs/resources/SimpleReloadInstance;create(Lnet/minecraft/server/packs/resources/ResourceManager;Ljava/util/List;Ljava/util/concurrent/Executor;Ljava/util/concurrent/Executor;Ljava/util/concurrent/CompletableFuture;Z)Lnet/minecraft/server/packs/resources/ReloadInstance;"))
-    private static List<PreparableReloadListener> tacz$addReloadListener(List<PreparableReloadListener> original, @Local(argsOnly = true) LayeredRegistryAccess<RegistryLayer> registryAccess) {
+    @ModifyArg(method = "/lambda\\$loadResources\\$\\d+/", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/packs/resources/SimpleReloadInstance;create(Lnet/minecraft/server/packs/resources/ResourceManager;Ljava/util/List;Ljava/util/concurrent/Executor;Ljava/util/concurrent/Executor;Ljava/util/concurrent/CompletableFuture;Z)Lnet/minecraft/server/packs/resources/ReloadInstance;"), index = 1)
+    private static List<PreparableReloadListener> tacz$addReloadListener(List<PreparableReloadListener> original, @Local ReloadableServerResources result) {
         ArrayList<PreparableReloadListener> listeners = new ArrayList<>(original);
-        listeners.addAll(EventHooks.onResourceReload(tacz$serverResources, registryAccess.compositeAccess()));
+        listeners.addAll(EventHooks.onResourceReload(result, result.fullRegistries().lookup()));
         return listeners;
-    }
-
-    @Inject(method = "loadResources", at = @At(value = "TAIL"))
-    private static void tacz$finishedLoadResources(ResourceManager resourceManager, LayeredRegistryAccess<RegistryLayer> registries, FeatureFlagSet enabledFeatures, Commands.CommandSelection commandSelection, int functionCompilationLevel, Executor backgroundExecutor, Executor gameExecutor, CallbackInfoReturnable<CompletableFuture<ReloadableServerResources>> cir) {
-        tacz$serverResources = null;
     }
 }

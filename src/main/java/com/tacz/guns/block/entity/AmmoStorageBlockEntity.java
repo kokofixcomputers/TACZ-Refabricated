@@ -5,7 +5,7 @@ import com.tacz.guns.init.ModBlocks;
 import com.tacz.guns.inventory.AmmoStorageInventory;
 import com.tacz.guns.inventory.AmmoStorageMenu;
 import com.tacz.guns.util.AmmoStorageHelper;
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.storage.base.SidedStorageBlockEntity;
@@ -15,7 +15,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
@@ -29,9 +29,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public class AmmoStorageBlockEntity extends BlockEntity implements ExtendedScreenHandlerFactory<BlockPos>, SidedStorageBlockEntity {
-    public static final BlockEntityType<AmmoStorageBlockEntity> TYPE = BlockEntityType.Builder.of(AmmoStorageBlockEntity::new,
-            ModBlocks.AMMO_STORAGE, ModBlocks.AMMO_STORAGE_GOLD, ModBlocks.AMMO_STORAGE_DIAMOND).build(null);
+public class AmmoStorageBlockEntity extends BlockEntity implements ExtendedMenuProvider<BlockPos>, SidedStorageBlockEntity {
+    public static final BlockEntityType<AmmoStorageBlockEntity> TYPE = new BlockEntityType<>(AmmoStorageBlockEntity::new, java.util.Set.of(ModBlocks.AMMO_STORAGE, ModBlocks.AMMO_STORAGE_GOLD, ModBlocks.AMMO_STORAGE_DIAMOND));
     public static final int MAX_AMMO_TYPES = 27;
 
     private final AmmoStorageInventory inventory = new AmmoStorageInventory(MAX_AMMO_TYPES, this::getCapacityStacks,
@@ -49,7 +48,7 @@ public class AmmoStorageBlockEntity extends BlockEntity implements ExtendedScree
         return inventory.extract(sample, count, simulate);
     }
 
-    public ItemStack extractAmmo(ResourceLocation ammoId, int count, boolean simulate) {
+    public ItemStack extractAmmo(Identifier ammoId, int count, boolean simulate) {
         for (AmmoStorageInventory.Content content : inventory.getContents()) {
             if (ammoId.equals(AmmoStorageHelper.getAmmoId(content.sample()))) {
                 // Never combine differently tagged ammo into one returned ItemStack.
@@ -89,15 +88,19 @@ public class AmmoStorageBlockEntity extends BlockEntity implements ExtendedScree
     }
 
     @Override
-    public void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        super.loadAdditional(tag, provider);
-        inventory.load(tag.getList("Entries", Tag.TAG_COMPOUND), provider);
+    protected void loadAdditional(net.minecraft.world.level.storage.ValueInput tag) {
+        super.loadAdditional(tag);
+        net.minecraft.nbt.ListTag entries = new net.minecraft.nbt.ListTag();
+        tag.listOrEmpty("Entries", net.minecraft.nbt.CompoundTag.CODEC).stream().forEach(entries::add);
+        inventory.load(entries, tag.lookup());
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        super.saveAdditional(tag, provider);
-        tag.put("Entries", inventory.save(provider));
+    protected void saveAdditional(net.minecraft.world.level.storage.ValueOutput tag) {
+        super.saveAdditional(tag);
+        net.minecraft.core.HolderLookup.Provider provider = this.level != null ? this.level.registryAccess() : net.minecraft.core.RegistryAccess.EMPTY;
+        var out = tag.list("Entries", net.minecraft.nbt.CompoundTag.CODEC);
+        inventory.save(provider).forEach(t -> out.add((net.minecraft.nbt.CompoundTag) t));
     }
 
     @Override
@@ -132,5 +135,14 @@ public class AmmoStorageBlockEntity extends BlockEntity implements ExtendedScree
     public int getCapacityStacks() {
         return getBlockState().getBlock() instanceof AmmoStorageBlock storage
                 ? storage.getCapacityStacks() : AmmoStorageBlock.IRON_CAPACITY_STACKS;
+    }
+
+    @Override
+    protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        net.minecraft.nbt.CompoundTag tag = this.saveWithoutMetadata(this.level != null ? this.level.registryAccess() : net.minecraft.core.RegistryAccess.EMPTY);
+        if (!tag.isEmpty()) {
+            components.set(net.minecraft.core.component.DataComponents.BLOCK_ENTITY_DATA, net.minecraft.world.item.component.TypedEntityData.of(TYPE, tag));
+        }
     }
 }

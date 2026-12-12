@@ -2,7 +2,7 @@ package com.tacz.guns.client.renderer.item;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 
 /**
@@ -19,12 +19,12 @@ public final class ScreenItemVboContext {
         return depth > 0;
     }
 
-    public static void beforeScreen(Screen screen, GuiGraphics drawContext, int mouseX, int mouseY, float tickDelta) {
+    public static void beforeScreen(Screen screen, GuiGraphicsExtractor drawContext, int mouseX, int mouseY, float tickDelta) {
         depth++;
     }
 
     // ForgeHooksClient posts Render.Post even when Render.Pre cancels the screen body.
-    public static void afterScreen(Screen screen, GuiGraphics drawContext, int mouseX, int mouseY, float tickDelta) {
+    public static void afterScreen(Screen screen, GuiGraphicsExtractor drawContext, int mouseX, int mouseY, float tickDelta) {
         if (depth > 0) depth--;
     }
 }

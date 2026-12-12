@@ -1,5 +1,6 @@
 package com.tacz.guns.client.renderer.item;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import cn.sh1rocu.simplebedrockmodel.api.event.ViewportEvent;
 import com.github.mcmodderanchor.simplebedrockmodel.v1.client.handler.FirstPersonRenderHandler;
 import com.github.mcmodderanchor.simplebedrockmodel.v1.common.resource.pojo.ParticleEffectData;
@@ -34,11 +35,11 @@ import com.tacz.guns.util.math.MathUtil;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import com.github.mcmodderanchor.simplebedrockmodel.v1.client.render.SbmBufferSource;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -132,7 +133,7 @@ public class GunItemRendererWrapper extends AnimateGeoItemRenderer<BedrockGunMod
     }
 
     @Override
-    public ResourceLocation getTextureLocation(ItemStack stack) {
+    public Identifier getTextureLocation(ItemStack stack) {
         return TimelessAPI.getGunDisplay(stack).map(GunDisplayInstance::getModelTexture).orElse(null);
     }
 
@@ -148,7 +149,7 @@ public class GunItemRendererWrapper extends AnimateGeoItemRenderer<BedrockGunMod
                 lastModel = model;
             }
             IClientPlayerGunOperator clientPlayerGunOperator = IClientPlayerGunOperator.fromLocalPlayer(player);
-            float partialTicks = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+            float partialTicks = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
             float aimingProgress = clientPlayerGunOperator.getClientAimingProgress(partialTicks);
             float zoom = iGun.getAimingZoom(stack);
             float multiplier = 1 - aimingProgress + aimingProgress / (float) Math.sqrt(zoom);
@@ -164,19 +165,19 @@ public class GunItemRendererWrapper extends AnimateGeoItemRenderer<BedrockGunMod
         Optional.ofNullable(getModel(stack)).ifPresent(model -> {
             PoseStack poseStack = event.getPoseStack();
             IClientPlayerGunOperator clientPlayerGunOperator = IClientPlayerGunOperator.fromLocalPlayer(player);
-            float partialTicks = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+            float partialTicks = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
             float aimingProgress = clientPlayerGunOperator.getClientAimingProgress(partialTicks);
             float zoom = iGun.getAimingZoom(stack);
             float multiplier = 1 - aimingProgress + aimingProgress / (float) Math.sqrt(zoom);
             Quaternionf quaternion = MathUtil.multiplyQuaternion(model.getCameraAnimationObject().rotationQuaternion, multiplier);
-            poseStack.mulPose(quaternion);
+            poseStack.rotate(quaternion);
             // 截至目前，摄像机动画数据已消费完毕。是否有更好的清理动画数据的方法？
             model.cleanCameraAnimationTransform();
         });
     }
 
     @Override
-    public void renderFirstPerson(LocalPlayer player, ItemStack stack, ItemDisplayContext ctx, PoseStack poseStack, MultiBufferSource bufferSource,
+    public void renderFirstPerson(LocalPlayer player, ItemStack stack, ItemDisplayContext ctx, PoseStack poseStack, SbmBufferSource bufferSource,
                                   int light, float partialTick) {
         if (!(stack.getItem() instanceof IGun)) {
             return;
@@ -206,8 +207,8 @@ public class GunItemRendererWrapper extends AnimateGeoItemRenderer<BedrockGunMod
             float yRotOffset = Mth.lerp(partialTick, player.yBobO, player.yBob);
             float xRot = player.getViewXRot(partialTick) - xRotOffset;
             float yRot = player.getViewYRot(partialTick) - yRotOffset;
-            poseStack.mulPose(Axis.XP.rotationDegrees(xRot * -0.1F));
-            poseStack.mulPose(Axis.YP.rotationDegrees(yRot * -0.1F));
+            poseStack.rotate(Axis.XP.rotationDegrees(xRot * -0.1F));
+            poseStack.rotate(Axis.YP.rotationDegrees(yRot * -0.1F));
             BedrockPart rootNode = gunModel.getRootNode();
             if (rootNode != null) {
                 xRot = (float) Math.tanh(xRot / 25) * 25;
@@ -220,7 +221,7 @@ public class GunItemRendererWrapper extends AnimateGeoItemRenderer<BedrockGunMod
             // 从渲染原点 (0, 24, 0) 移动到模型原点 (0, 0, 0)
             poseStack.translate(0, 1.5f, 0);
             // 基岩版模型是上下颠倒的，需要翻转过来。
-            poseStack.mulPose(Axis.ZP.rotationDegrees(180f));
+            poseStack.rotate(Axis.ZP.rotationDegrees(180f));
             // 应用持枪姿态变换，如第一人称摄像机定位
             FirstPersonRenderGunEvent.applyFirstPersonGunTransform(player, stack, poseStack, gunModel, partialTick);
 
@@ -232,7 +233,7 @@ public class GunItemRendererWrapper extends AnimateGeoItemRenderer<BedrockGunMod
                 }
 
                 @Override
-                public void render(PoseStack poseStack1, VertexConsumer vertexBuffer1, ItemDisplayContext transformType1, int light1, int overlay1, MultiBufferSource particleBuffer) {
+                public void render(PoseStack poseStack1, VertexConsumer vertexBuffer1, ItemDisplayContext transformType1, int light1, int overlay1, SbmBufferSource particleBuffer) {
                     Matrix4f basePose = MuzzleParticleManager.getBasePose(particleHand);
                     if (basePose == null) {
                         return;
@@ -258,8 +259,8 @@ public class GunItemRendererWrapper extends AnimateGeoItemRenderer<BedrockGunMod
             MuzzleParticleManager.spawnAndBind(FirstPersonRenderHandler.getParticleSystem(), poseStack, gunModel, hand, pendingParticles);
             // 调用枪械模型渲染
             RenderType renderType = display.enablesTransparency()
-                    ? RenderType.entityTranslucent(display.getModelTexture())
-                    : RenderType.entityCutout(display.getModelTexture());
+                    ? RenderTypes.entityTranslucent(display.getModelTexture())
+                    : RenderTypes.entityCutout(display.getModelTexture());
             int modelLight = MuzzleParticleManager.getFirstPersonModelLight(stack, light);
             gunModel.render(poseStack, stack, ctx, renderType, modelLight, OverlayTexture.NO_OVERLAY, bufferSource);
             // 缓存枪口位置，为第一人称曳光弹渲染作准备
@@ -297,7 +298,7 @@ public class GunItemRendererWrapper extends AnimateGeoItemRenderer<BedrockGunMod
             double levelRenderFov = CameraSetupEvent.WORLD_FOV_DYNAMICS.get();
             // PoseStack 包含相机逆旋转；先合并 shader 的 ModelView，再按视图轴补偿 FOV。
             muzzleRenderOffset.set(FirstPersonRenderMath.muzzleOffset(
-                    RenderSystem.getModelViewMatrix(), poseStack.last().pose(), itemRenderFov, levelRenderFov));
+                    com.mojang.blaze3d.systems.RenderSystem.getModelViewStack(), poseStack.last().pose(), itemRenderFov, levelRenderFov));
             poseStack.popPose();
         }
     }
@@ -311,7 +312,7 @@ public class GunItemRendererWrapper extends AnimateGeoItemRenderer<BedrockGunMod
     }
 
     @Override
-    public void renderByItem(@Nonnull ItemStack stack, @Nonnull ItemDisplayContext transformType, @Nonnull PoseStack poseStack, @Nonnull MultiBufferSource pBuffer,
+    public void renderByItem(@Nonnull ItemStack stack, @Nonnull ItemDisplayContext transformType, @Nonnull PoseStack poseStack, @Nonnull SbmBufferSource pBuffer,
                              int pPackedLight, int pPackedOverlay) {
         if (!(stack.getItem() instanceof IGun)) {
             return;
@@ -333,21 +334,13 @@ public class GunItemRendererWrapper extends AnimateGeoItemRenderer<BedrockGunMod
                 return;
             }
 
-            // vbo
+            // STAGE2: external VBO renderer (ExternalGunItemVboRenderer) is not ported; always use the fallback path.
             boolean outsideHighPolyDistance = !RenderDistance.inRenderHighPolyModelDistance(poseStack);
-            StaticGunRenderResult vbo = ExternalGunItemVboRenderer.tryRender(
-                    stack, transformType, outsideHighPolyDistance,
-                    poseStack, pBuffer, pPackedLight, pPackedOverlay
-            );
-
-            if (vbo.status() != StaticGunRenderResult.Status.UNSUPPORTED) {
-                return;
-            }
 
             // 回退
             BedrockGunModel gunModel;
-            ResourceLocation gunTexture;
-            Pair<BedrockGunModel, ResourceLocation> lodModel = gunIndex.getLodModel();
+            Identifier gunTexture;
+            Pair<BedrockGunModel, Identifier> lodModel = gunIndex.getLodModel();
             boolean useLod = lodModel != null && outsideHighPolyDistance;
             if (!useLod) {
                 gunModel = gunIndex.getGunModel();
@@ -363,7 +356,7 @@ public class GunItemRendererWrapper extends AnimateGeoItemRenderer<BedrockGunMod
             GunItemTransforms.apply(transformType, gunIndex.getTransform().getScale(), gunModel, poseStack);
             // 渲染枪械模型
             float alpha = ItemPreviewRenderContext.alpha();
-            RenderType renderType = ItemPreviewRenderContext.isPreview() ? RenderType.entityTranslucent(gunTexture) : RenderType.entityCutout(gunTexture);
+            RenderType renderType = ItemPreviewRenderContext.isPreview() ? RenderTypes.entityTranslucent(gunTexture) : RenderTypes.entityCutout(gunTexture);
 
             gunModel.render(poseStack, stack, transformType, renderType, pPackedLight, pPackedOverlay, 1.0F, 1.0F, 1.0F, alpha, pBuffer);
 
@@ -395,19 +388,19 @@ public class GunItemRendererWrapper extends AnimateGeoItemRenderer<BedrockGunMod
     public static void captureThirdPersonMuzzle(Matrix4f pose) {
         if (currentEntity == null) return;
 
-        Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
-        Vec3 camPos = camera.getPosition();
+        Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
+        Vec3 camPos = camera.position();
 
         // 实体物品的 PoseStack 已是世界朝向，相机旋转由全局 ModelView 处理。
         Matrix4f muzzleWorld = ParticleRenderMath.worldPose(pose, camPos.x, camPos.y, camPos.z);
         onMuzzleRendered(currentEntity, muzzleWorld);
     }
 
-    private static void renderSlotTexture(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay, ResourceLocation texture) {
+    private static void renderSlotTexture(PoseStack poseStack, SbmBufferSource bufferSource, int packedLight, int packedOverlay, Identifier texture) {
         poseStack.translate(0.5, 1.5, 0.5);
-        poseStack.mulPose(Axis.ZN.rotationDegrees(180));
-        VertexConsumer buffer = bufferSource.getBuffer(RenderType.entityTranslucent(texture));
-        SLOT_GUN_MODEL.renderToBuffer(poseStack, buffer, packedLight, packedOverlay, net.minecraft.util.FastColor.ARGB32.color((int) (255 * ItemPreviewRenderContext.alpha()), 255, 255, 255));
+        poseStack.rotate(Axis.ZN.rotationDegrees(180));
+        VertexConsumer buffer = bufferSource.getBuffer(RenderTypes.entityTranslucent(texture));
+        SLOT_GUN_MODEL.renderToBuffer(poseStack, buffer, packedLight, packedOverlay, net.minecraft.util.ARGB.color((int) (255 * ItemPreviewRenderContext.alpha()), 255, 255, 255));
     }
 
 }

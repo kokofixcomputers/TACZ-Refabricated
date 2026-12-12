@@ -24,7 +24,7 @@ import net.minecraft.core.Holder;
 import com.tacz.guns.util.time.GunTime;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
@@ -60,18 +60,18 @@ public class ModernKineticGunItem extends AbstractGunItem implements GunItemData
     public static final String TYPE_NAME = "modern_kinetic";
 
     private static final DoubleFunction<AttributeModifier> AM_FACTORY = amount -> new AttributeModifier(
-            ResourceLocation.fromNamespaceAndPath(GunMod.MOD_ID, "melee_damage"),
+            Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "melee_damage"),
             amount, AttributeModifier.Operation.ADD_VALUE
     );
 
     public ModernKineticGunItem() {
-        super(new Properties().stacksTo(1));
+        super(com.tacz.guns.init.ModProps.item().stacksTo(1));
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
-        super.inventoryTick(stack, level, entity, slot, selected);
-        if (level.isClientSide || !(entity instanceof Player player) || stack == player.getMainHandItem()) {
+    public void inventoryTick(ItemStack stack, net.minecraft.server.level.ServerLevel level, Entity entity, @org.jetbrains.annotations.Nullable net.minecraft.world.entity.EquipmentSlot equipmentSlot) {
+        super.inventoryTick(stack, level, entity, equipmentSlot);
+        if (level.isClientSide() || !(entity instanceof Player player) || stack == player.getMainHandItem()) {
             return;
         }
         TimelessAPI.getCommonGunIndex(getGunId(stack)).ifPresent(index -> {
@@ -231,19 +231,19 @@ public class ModernKineticGunItem extends AbstractGunItem implements GunItemData
 
     @Override
     public void melee(ShooterDataHolder dataHolder, LivingEntity user, ItemStack gunItem) {
-        ResourceLocation gunId = this.getGunId(gunItem);
+        Identifier gunId = this.getGunId(gunItem);
         TimelessAPI.getCommonGunIndex(gunId).ifPresent(gunIndex -> {
             GunMeleeData meleeData = gunIndex.getGunData().getMeleeData();
             float distance = meleeData.getDistance();
 
-            ResourceLocation muzzleId = this.getAttachmentId(gunItem, AttachmentType.MUZZLE);
+            Identifier muzzleId = this.getAttachmentId(gunItem, AttachmentType.MUZZLE);
             MeleeData muzzleData = getMeleeData(muzzleId);
             if (muzzleData != null) {
                 doMelee(user, distance, muzzleData.getDistance(), muzzleData.getRangeAngle(), muzzleData.getKnockback(), muzzleData.getDamage(), muzzleData.getEffects());
                 return;
             }
 
-            ResourceLocation stockId = this.getAttachmentId(gunItem, AttachmentType.STOCK);
+            Identifier stockId = this.getAttachmentId(gunItem, AttachmentType.STOCK);
             MeleeData stockData = getMeleeData(stockId);
             if (stockData != null) {
                 doMelee(user, distance, stockData.getDistance(), stockData.getRangeAngle(), stockData.getKnockback(), stockData.getDamage(), stockData.getEffects());
@@ -345,7 +345,7 @@ public class ModernKineticGunItem extends AbstractGunItem implements GunItemData
     public final DefaultPropertyModification defaultPropertyModification = new DefaultPropertyModification();
 
     public class DefaultPropertyModification {
-        public static final ResourceLocation SLUGS = ResourceLocation.fromNamespaceAndPath(GunMod.MOD_ID, "intrinsic/slug");
+        public static final Identifier SLUGS = Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "intrinsic/slug");
 
         @SuppressWarnings("unchecked")
         public <T> T modify(ItemStack gunItem, LivingEntity shooter, CommonGunIndex gunIndex,
@@ -565,22 +565,22 @@ public class ModernKineticGunItem extends AbstractGunItem implements GunItemData
         if (target.equals(user)) {
             return;
         }
-        target.knockback(knockback, (float) Math.sin(Math.toRadians(user.getYRot())), (float) -Math.cos(Math.toRadians(user.getYRot())));
         DamageSource source;
         if (user instanceof Player player) {
             source = user.damageSources().playerAttack(player);
         } else {
             source = user.damageSources().mobAttack(user);
         }
-        target.hurt(source, damage);
         if (target.level() instanceof ServerLevel serverLevel) {
+            target.knockback(knockback, Math.sin(Math.toRadians(user.getYRot())), -Math.cos(Math.toRadians(user.getYRot())), source, damage);
+            target.hurtServer(serverLevel, source, damage);
             EnchantmentHelper.doPostAttackEffects(serverLevel, target, source);
         }
         if (!target.isAlive()) {
             return;
         }
         for (EffectData data : effects) {
-            Holder<MobEffect> mobEffect = BuiltInRegistries.MOB_EFFECT.getHolder(data.getEffectId()).orElse(null);
+            Holder<MobEffect> mobEffect = BuiltInRegistries.MOB_EFFECT.get(data.getEffectId()).map(h -> (Holder<MobEffect>) h).orElse(null);
             if (mobEffect == null) {
                 continue;
             }
@@ -596,7 +596,7 @@ public class ModernKineticGunItem extends AbstractGunItem implements GunItemData
     }
 
     @Nullable
-    private MeleeData getMeleeData(ResourceLocation attachmentId) {
+    private MeleeData getMeleeData(Identifier attachmentId) {
         if (DefaultAssets.isEmptyAttachmentId(attachmentId)) {
             return null;
         }
@@ -615,7 +615,7 @@ public class ModernKineticGunItem extends AbstractGunItem implements GunItemData
 
     @Override
     public void fireSelect(ShooterDataHolder dataHolder, ItemStack gunItem) {
-        ResourceLocation gunId = this.getGunId(gunItem);
+        Identifier gunId = this.getGunId(gunItem);
         TimelessAPI.getCommonGunIndex(gunId).map(gunIndex -> {
             FireMode fireMode = this.getFireMode(gunItem);
             List<FireMode> fireModeSet = gunIndex.getGunData().getFireModeSet();

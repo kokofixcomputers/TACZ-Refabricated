@@ -1,5 +1,6 @@
 package com.tacz.guns.client.model.functional;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -18,9 +19,9 @@ import com.tacz.guns.compat.iris.IrisCompat;
 import com.tacz.guns.resource.modifier.custom.SilenceModifier;
 import com.tacz.guns.util.time.GunTime;
 import it.unimi.dsi.fastutil.Pair;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import com.github.mcmodderanchor.simplebedrockmodel.v1.client.render.SbmBufferSource;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -73,7 +74,7 @@ public class MuzzleFlashRender implements IFunctionalRenderer {
         TP_SHOOT_TIMESTAMPS.clear();
     }
 
-    private static void renderMuzzleFlash(GunDisplayInstance display, PoseStack poseStack, BedrockModel bedrockModel, long time, MultiBufferSource bufferSource) {
+    private static void renderMuzzleFlash(GunDisplayInstance display, PoseStack poseStack, BedrockModel bedrockModel, long time, SbmBufferSource bufferSource) {
         MuzzleFlash muzzleFlash = display.getMuzzleFlash();
         if (muzzleFlash == null) {
             return;
@@ -84,12 +85,12 @@ public class MuzzleFlashRender implements IFunctionalRenderer {
         bedrockModel.delegateRender((poseStack1, vertexConsumer1, transformType1, light, overlay) -> doRender(light, overlay, muzzleFlash, time, bufferSource));
     }
 
-    private static void doRender(int light, int overlay, MuzzleFlash muzzleFlash, long time, MultiBufferSource bufferSource) {
+    private static void doRender(int light, int overlay, MuzzleFlash muzzleFlash, long time, SbmBufferSource bufferSource) {
         if (muzzleFlashNormal != null && muzzleFlashPose != null) {
             float scale = 0.5f * muzzleFlash.getScale();
             float scaleTime = TIME_RANGE / 2.0f;
             scale = time < scaleTime ? (scale * (time / scaleTime)) : scale;
-            MultiBufferSource multiBufferSource = bufferSource;
+            SbmBufferSource multiBufferSource = bufferSource;
 
             // 推送到指定位置
             PoseStack poseStack2 = new PoseStack();
@@ -100,9 +101,9 @@ public class MuzzleFlashRender implements IFunctionalRenderer {
             poseStack2.pushPose();
             {
                 poseStack2.scale(scale, scale, scale);
-                poseStack2.mulPose(Axis.ZP.rotationDegrees(muzzleFlashRandomRotate));
+                poseStack2.rotate(Axis.ZP.rotationDegrees(muzzleFlashRandomRotate));
                 poseStack2.translate(0, -1, 0);
-                RenderType renderTypeBg = RenderType.entityTranslucent(muzzleFlash.getTexture());
+                RenderType renderTypeBg = RenderTypes.entityTranslucent(muzzleFlash.getTexture());
                 MUZZLE_FLASH_MODEL.renderToBuffer(poseStack2, multiBufferSource.getBuffer(renderTypeBg), light, overlay);
             }
             poseStack2.popPose();
@@ -111,9 +112,9 @@ public class MuzzleFlashRender implements IFunctionalRenderer {
             poseStack2.pushPose();
             {
                 poseStack2.scale(scale / 2, scale / 2, scale / 2);
-                poseStack2.mulPose(Axis.ZP.rotationDegrees(muzzleFlashRandomRotate));
+                poseStack2.rotate(Axis.ZP.rotationDegrees(muzzleFlashRandomRotate));
                 poseStack2.translate(0, -0.9, 0);
-                RenderType renderTypeLight = RenderType.energySwirl(muzzleFlash.getTexture(), 1, 1);
+                RenderType renderTypeLight = RenderTypes.energySwirl(muzzleFlash.getTexture(), 1, 1);
                 MUZZLE_FLASH_MODEL.renderToBuffer(poseStack2, multiBufferSource.getBuffer(renderTypeLight), light, overlay);
             }
             poseStack2.popPose();
@@ -127,7 +128,7 @@ public class MuzzleFlashRender implements IFunctionalRenderer {
 
     @Override
     @SuppressWarnings("unchecked")
-    public void render(PoseStack poseStack, VertexConsumer vertexBuffer, ItemDisplayContext transformType, int light, int overlay, MultiBufferSource bufferSource) {
+    public void render(PoseStack poseStack, VertexConsumer vertexBuffer, ItemDisplayContext transformType, int light, int overlay, SbmBufferSource bufferSource) {
         if (IrisCompat.isRenderShadow()) {
             return;
         }
@@ -172,7 +173,7 @@ public class MuzzleFlashRender implements IFunctionalRenderer {
             ItemStack muzzleAttachment = bedrockGunModel.getCurrentAttachmentItem().get(AttachmentType.MUZZLE);
             IAttachment iAttachment = IAttachment.getIAttachmentOrNull(muzzleAttachment);
             if (iAttachment != null) {
-                ResourceLocation attachmentId = iAttachment.getAttachmentId(muzzleAttachment);
+                Identifier attachmentId = iAttachment.getAttachmentId(muzzleAttachment);
                 TimelessAPI.getCommonAttachmentIndex(attachmentId).ifPresent(index -> {
                     var modifier = index.getData().getModifier();
                     if (modifier.containsKey(SilenceModifier.ID) && modifier.get(SilenceModifier.ID).getValue() instanceof Pair<?, ?> pair) {

@@ -173,8 +173,8 @@ public final class UniversalConvertCommand {
 
     private static Component suggestCommand(String command) {
         return Component.literal(command).withStyle(style -> style.withColor(ChatFormatting.AQUA).withUnderlined(true)
-                .withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, command))
-                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
+                .withClickEvent(new ClickEvent.SuggestCommand(command))
+                .withHoverEvent(new HoverEvent.ShowText(
                         Component.translatable("message.tacz.pack_compatibility.command.hover"))));
     }
 }

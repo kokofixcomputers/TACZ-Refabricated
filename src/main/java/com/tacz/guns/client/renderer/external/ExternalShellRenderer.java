@@ -1,5 +1,6 @@
 package com.tacz.guns.client.renderer.external;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.tacz.guns.api.TimelessAPI;
@@ -11,9 +12,9 @@ import com.tacz.guns.client.resource.pojo.display.gun.ShellEjection;
 import com.tacz.guns.compat.iris.IrisCompat;
 import com.tacz.guns.resource.pojo.data.gun.GunData;
 import com.tacz.guns.util.time.GunTime;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import com.github.mcmodderanchor.simplebedrockmodel.v1.client.render.SbmBufferSource;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -34,7 +35,7 @@ public final class ExternalShellRenderer {
     }
 
     public void render(GunDisplayInstance display, GunData gunData, DisplayGunModelInstance instance,
-                       PoseStack modelPose, MultiBufferSource buffers, int packedLight, int packedOverlay) {
+                       PoseStack modelPose, SbmBufferSource buffers, int packedLight, int packedOverlay) {
         if (IrisCompat.isRenderShadow()) return;
         ShellEjection ejection = display.getShellEjection();
         if (ejection == null) {
@@ -48,7 +49,7 @@ public final class ExternalShellRenderer {
         if (shells.isEmpty()) return;
 
         BedrockAmmoModel model = display.getShellModel();
-        ResourceLocation texture = display.getShellTextureLocation();
+        Identifier texture = display.getShellTextureLocation();
         if (model == null || texture == null) {
             var ammoIndex = TimelessAPI.getClientAmmoIndex(gunData.getAmmoId()).orElse(null);
             if (ammoIndex == null) return;
@@ -74,7 +75,7 @@ public final class ExternalShellRenderer {
     }
 
     private static void renderShell(Shell shell, long now, ShellEjection ejection, BedrockAmmoModel model,
-                                    ResourceLocation texture, MultiBufferSource buffers,
+                                    Identifier texture, SbmBufferSource buffers,
                                     int packedLight, int packedOverlay) {
         PoseStack pose = new PoseStack();
         pose.last().pose().set(shell.pose);
@@ -87,11 +88,11 @@ public final class ExternalShellRenderer {
         double y = (velocity.y() + shell.randomOffset.y()) * time + 0.5 * acceleration.y() * time * time;
         double z = (velocity.z() + shell.randomOffset.z()) * time + 0.5 * acceleration.z() * time * time;
         pose.translate(-x, -y, z);
-        pose.mulPose(Axis.XN.rotationDegrees((float) (time * angularVelocity.x())));
-        pose.mulPose(Axis.YN.rotationDegrees((float) (time * angularVelocity.y())));
-        pose.mulPose(Axis.ZP.rotationDegrees((float) (time * angularVelocity.z())));
+        pose.rotate(Axis.XN.rotationDegrees((float) (time * angularVelocity.x())));
+        pose.rotate(Axis.YN.rotationDegrees((float) (time * angularVelocity.y())));
+        pose.rotate(Axis.ZP.rotationDegrees((float) (time * angularVelocity.z())));
         pose.translate(0, -1.5, 0);
-        model.render(pose, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, RenderType.entityCutout(texture),
+        model.render(pose, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, RenderTypes.entityCutout(texture),
                 packedLight, packedOverlay, buffers);
     }
 

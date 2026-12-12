@@ -8,14 +8,12 @@ import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.item.gun.FireMode;
 import com.tacz.guns.client.gameplay.LocalPlayerSprint;
 import com.tacz.guns.client.sound.SoundPlayManager;
-import com.tacz.guns.compat.controllable.ControllableCompat;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.ItemStack;
-import org.lwjgl.glfw.GLFW;
 
 import static com.tacz.guns.util.InputExtraCheck.isInGame;
 
@@ -23,8 +21,8 @@ import static com.tacz.guns.util.InputExtraCheck.isInGame;
 public class ShootKey {
     public static final KeyMapping SHOOT_KEY = new KeyMapping("key.tacz.shoot.desc",
             InputConstants.Type.MOUSE,
-            GLFW.GLFW_MOUSE_BUTTON_LEFT,
-            "key.category.tacz");
+            InputConstants.MOUSE_BUTTON_LEFT,
+            com.tacz.guns.client.input.TaczKeyCategory.CATEGORY);
     private static boolean lastTimeShootSuccess = false;
     private static boolean controllerShootDown = false;
 
@@ -56,7 +54,7 @@ public class ShootKey {
                 }
                 if (operator.shoot() == ShootResult.SUCCESS) {
                     lastTimeShootSuccess = true;
-                    ControllableCompat.onGunShoot(mainHandItem, fireMode);
+                    // STAGE3: ControllableCompat.onGunShoot(mainHandItem, fireMode);
                 }
             }
             if (isShootDown) {

@@ -1,7 +1,6 @@
 package com.tacz.guns.util;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.tacz.guns.client.renderer.item.ScreenItemVboContext;
 import com.tacz.guns.config.client.RenderConfig;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -11,9 +10,7 @@ import org.joml.Matrix4f;
 public final class RenderDistance {
     public static boolean inRenderHighPolyModelDistance(PoseStack poseStack) {
         // Only the active screen draw bypasses LOD; an open screen still renders the world first.
-        if (ScreenItemVboContext.isActive()) {
-            return true;
-        }
+        // STAGE2: ScreenItemVboContext (VBO path) not ported.
         int distance = RenderConfig.GUN_LOD_RENDER_DISTANCE.get();
         if (distance <= 0) {
             return false;

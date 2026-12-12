@@ -14,7 +14,7 @@
 //import dev.latvian.mods.kubejs.event.EventJS;
 //import dev.latvian.mods.kubejs.script.ScriptTypeHolder;
 //import dev.latvian.mods.rhino.util.HideFromJS;
-//import net.minecraft.resources.ResourceLocation;
+//import net.minecraft.resources.Identifier;
 //import net.minecraft.world.item.ItemStack;
 //
 //import javax.annotation.Nonnull;
@@ -43,7 +43,7 @@
 //        ;
 //
 //        @Nullable
-//        public ResourceLocation getEventSubId() {
+//        public Identifier getEventSubId() {
 //            ItemStack itemStack = getEventItemStack();
 //            return itemStack.getItem() instanceof IGun iGun ? iGun.getGunId(itemStack) : null;
 //        }
@@ -83,7 +83,7 @@
 //        }
 //
 //        @Override
-//        public ResourceLocation getEventSubId() {
+//        public Identifier getEventSubId() {
 //            return event.getGunId();
 //        }
 //
@@ -100,7 +100,7 @@
 //        }
 //
 //        @Override
-//        public ResourceLocation getEventSubId() {
+//        public Identifier getEventSubId() {
 //            return event.getGunId();
 //        }
 //
@@ -117,7 +117,7 @@
 //        }
 //
 //        @Override
-//        public ResourceLocation getEventSubId() {
+//        public Identifier getEventSubId() {
 //            return event.getGunId();
 //        }
 //
@@ -279,7 +279,7 @@
 //
 //        @Override
 //        @Nullable
-//        public ResourceLocation getEventSubId() {
+//        public Identifier getEventSubId() {
 //            return event.getAmmo().getGunId();
 //        }
 //    }

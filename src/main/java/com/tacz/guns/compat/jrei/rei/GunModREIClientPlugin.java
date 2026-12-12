@@ -21,7 +21,7 @@ import me.shedaniel.rei.api.common.category.CategoryIdentifier;
 import me.shedaniel.rei.api.common.util.EntryStacks;
 import me.shedaniel.rei.plugin.common.displays.crafting.DefaultCraftingDisplay;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -40,7 +40,7 @@ public class GunModREIClientPlugin implements REIClientPlugin {
     public static final CategoryIdentifier<GunAmmoQueryDisplay> GUN_AMMO_QUERY = CategoryIdentifier.of(GunMod.MOD_ID, "plugins/gun_ammo_query");
     public static final CategoryIdentifier<AmmoQueryDisplay> AMMO_QUERY = CategoryIdentifier.of(GunMod.MOD_ID, "plugins/ammo_query");
 
-    public static final Map<ResourceLocation, CategoryIdentifier<GunSmithTableDisplay>> displays = new HashMap<>();
+    public static final Map<Identifier, CategoryIdentifier<GunSmithTableDisplay>> displays = new HashMap<>();
 
     @Override
     public void registerCategories(CategoryRegistry registry) {

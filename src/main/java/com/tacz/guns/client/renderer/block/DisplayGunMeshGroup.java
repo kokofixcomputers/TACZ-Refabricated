@@ -16,7 +16,7 @@ import com.tacz.guns.compat.sable.SableCompat;
 import com.tacz.guns.config.client.RenderConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -106,7 +106,7 @@ public class DisplayGunMeshGroup {
         public int packedLight(DisplayGunSlot slot) {
             GunDisplayBlockEntity owner = slot.owner();
             if (owner.isDisplayGlowing()) {
-                return LightTexture.pack(15, 15);
+                return LightCoordsUtil.pack(15, 15);
             }
             MovingDisplay display = MOVING_DISPLAYS.get(slot);
             if (display != null) {
@@ -214,7 +214,7 @@ public class DisplayGunMeshGroup {
         }
 
         int range = RenderConfig.GUN_LOD_RENDER_DISTANCE.get();
-        Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        Vec3 camera = Minecraft.getInstance().gameRenderer.mainCamera().getPosition();
         double disSqr = display == null ? blockEntity.getBlockPos().distToCenterSqr(camera)
                 : display.pose().center().distanceToSqr(camera);
         boolean useLod = range == 0 || disSqr >= (double) range * range;

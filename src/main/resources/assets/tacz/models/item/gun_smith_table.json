@@ -1,3 +1,5 @@
 {
-  "parent": "builtin/entity"
+  "textures": {
+    "particle": "minecraft:block/oak_planks"
+  }
 }

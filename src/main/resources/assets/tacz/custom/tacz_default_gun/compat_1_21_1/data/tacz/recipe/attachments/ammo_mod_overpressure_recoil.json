@@ -1,21 +1,15 @@
 {
   "materials": [
     {
-      "item": {
-        "item": "minecraft:crying_obsidian"
-      },
+      "item": "minecraft:crying_obsidian",
       "count": 1
     },
     {
-      "item": {
-        "item": "minecraft:gunpowder"
-      },
+      "item": "minecraft:gunpowder",
       "count": 6
     },
     {
-      "item": {
-        "item": "minecraft:blaze_powder"
-      },
+      "item": "minecraft:blaze_powder",
       "count": 2
     }
   ],

@@ -31,7 +31,7 @@ import static com.tacz.guns.block.TargetBlock.OUTPUT_POWER;
 import static com.tacz.guns.block.TargetBlock.STAND;
 
 public class TargetBlockEntity extends BlockEntity implements Nameable {
-    public static final BlockEntityType<TargetBlockEntity> TYPE = BlockEntityType.Builder.of(TargetBlockEntity::new, ModBlocks.TARGET).build(null);
+    public static final BlockEntityType<TargetBlockEntity> TYPE = new BlockEntityType<>(TargetBlockEntity::new, java.util.Set.of(ModBlocks.TARGET));
     /**
      * 标靶复位时间，暂定为 5 秒
      */
@@ -63,35 +63,22 @@ public class TargetBlockEntity extends BlockEntity implements Nameable {
 
     public void setOwner(@Nullable ResolvableProfile owner) {
         this.owner = owner;
-        if (this.owner != null) {
-            this.owner.resolve().thenAcceptAsync((profile) -> {
-                this.owner = profile;
-                this.refresh();
-            }, SkullBlockEntity.CHECKED_MAIN_THREAD_EXECUTOR);
-        }
+        // 26.x: ResolvableProfile resolves lazily via the ProfileResolver; no manual async resolve needed.
+        this.refresh();
     }
 
     @Override
-    public void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        super.loadAdditional(tag, provider);
-        if (tag.contains(OWNER_TAG, Tag.TAG_COMPOUND)) {
-            this.owner = DataComponents.PROFILE.codec().parse(provider.createSerializationContext(NbtOps.INSTANCE), tag.getCompound(OWNER_TAG)).getOrThrow();
-        }
-        if (tag.contains(CUSTOM_NAME_TAG, Tag.TAG_STRING)) {
-            this.name = Component.Serializer.fromJson(tag.getString(CUSTOM_NAME_TAG), provider);
-        }
+    public void loadAdditional(net.minecraft.world.level.storage.ValueInput tag) {
+        super.loadAdditional(tag);
+        tag.read(OWNER_TAG, net.minecraft.world.item.component.ResolvableProfile.CODEC).ifPresent(p -> this.owner = p);
+        tag.read(CUSTOM_NAME_TAG, net.minecraft.network.chat.ComponentSerialization.CODEC).ifPresent(c -> this.name = c);
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        super.saveAdditional(tag, provider);
-        ;
-        if (owner != null) {
-            tag.put(OWNER_TAG, DataComponents.PROFILE.codec().encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), owner).getOrThrow());
-        }
-        if (this.name != null) {
-            tag.putString(CUSTOM_NAME_TAG, Component.Serializer.toJson(this.name, provider));
-        }
+    protected void saveAdditional(net.minecraft.world.level.storage.ValueOutput tag) {
+        super.saveAdditional(tag);
+        tag.storeNullable(OWNER_TAG, net.minecraft.world.item.component.ResolvableProfile.CODEC, owner);
+        tag.storeNullable(CUSTOM_NAME_TAG, net.minecraft.network.chat.ComponentSerialization.CODEC, this.name);
     }
 
     @Override
@@ -141,7 +128,7 @@ public class TargetBlockEntity extends BlockEntity implements Nameable {
             // 当声音大于 1 时，距离为 = 16 * volume
             float volume = OtherConfig.TARGET_SOUND_DISTANCE.get() / 16.0f;
             volume = Math.max(volume, 0);
-            level.playSound(null, blockPos, ModSounds.TARGET_HIT, SoundSource.BLOCKS, volume, this.level.random.nextFloat() * 0.1F + 0.9F);
+            level.playSound(null, blockPos, ModSounds.TARGET_HIT, SoundSource.BLOCKS, volume, this.level.getRandom().nextFloat() * 0.1F + 0.9F);
         }
     }
 }

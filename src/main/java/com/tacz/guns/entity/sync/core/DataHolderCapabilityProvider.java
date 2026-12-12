@@ -6,7 +6,10 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.NotNull;
 import org.ladysnake.cca.api.v3.component.Component;
 import org.ladysnake.cca.api.v3.component.ComponentKey;
@@ -15,7 +18,13 @@ import org.ladysnake.cca.api.v3.component.ComponentRegistry;
 import java.util.Optional;
 
 public class DataHolderCapabilityProvider implements Component {
-    public static final ComponentKey<DataHolderCapabilityProvider> CAPABILITY = ComponentRegistry.getOrCreate(ResourceLocation.fromNamespaceAndPath(GunMod.MOD_ID, "synced_entity_data"), DataHolderCapabilityProvider.class);
+    private final Entity owner;
+
+    public DataHolderCapabilityProvider(Entity owner) {
+        this.owner = owner;
+    }
+
+    public static final ComponentKey<DataHolderCapabilityProvider> CAPABILITY = ComponentRegistry.getOrCreate(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "synced_entity_data"), DataHolderCapabilityProvider.class);
     private final DataHolder holder = new DataHolder();
     private final LazyOptional<DataHolder> optional = LazyOptional.of(() -> this.holder);
 
@@ -45,8 +54,8 @@ public class DataHolderCapabilityProvider implements Component {
         this.holder.dataMap.clear();
         listTag.forEach(entryTag -> {
             CompoundTag keyTag = (CompoundTag) entryTag;
-            ResourceLocation classKey = ResourceLocation.tryParse(keyTag.getString("ClassKey"));
-            ResourceLocation dataKey = ResourceLocation.tryParse(keyTag.getString("DataKey"));
+            Identifier classKey = Identifier.tryParse(keyTag.getStringOr("ClassKey", ""));
+            Identifier dataKey = Identifier.tryParse(keyTag.getStringOr("DataKey", ""));
             Tag value = keyTag.get("Value");
             SyncedClassKey<?> syncedClassKey = SyncedEntityData.instance().getClassKey(classKey);
             if (syncedClassKey == null) {
@@ -63,13 +72,19 @@ public class DataHolderCapabilityProvider implements Component {
     }
 
     @Override
-    public void readFromNbt(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider provider) {
-        deserializeNBT(provider, tag.getList("DataHolder", Tag.TAG_COMPOUND));
+    public void readData(@NotNull ValueInput input) {
+        input.read("DataHolder", CompoundTag.CODEC).ifPresent(wrapper ->
+                deserializeNBT(input.lookup(), wrapper.getListOrEmpty("DataHolder")));
     }
 
     @Override
-    public void writeToNbt(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider provider) {
-        ListTag listTag = serializeNBT(provider);
-        tag.put("DataHolder", listTag);
+    public void writeData(@NotNull ValueOutput output) {
+        CompoundTag wrapper = new CompoundTag();
+        wrapper.put("DataHolder", serializeNBT(provider()));
+        output.store("DataHolder", CompoundTag.CODEC, wrapper);
+    }
+
+    private HolderLookup.Provider provider() {
+        return owner.level().registryAccess();
     }
 }

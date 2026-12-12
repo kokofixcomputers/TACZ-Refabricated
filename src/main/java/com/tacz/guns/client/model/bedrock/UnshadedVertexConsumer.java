@@ -1,7 +1,6 @@
 package com.tacz.guns.client.model.bedrock;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.tacz.guns.mixin.client.RenderSystemAccessor;
 import org.joml.Matrix3f;
 import org.joml.Vector3f;
 
@@ -16,31 +15,9 @@ public final class UnshadedVertexConsumer implements VertexConsumer {
     private final float normalZ;
 
     private UnshadedVertexConsumer(VertexConsumer delegate) {
-        this.delegate = delegate;
-
-        Vector3f[] lightDirections = RenderSystemAccessor.getShaderLightDirections();
-        Vector3f primaryLight = lightDirections.length > 0 ? lightDirections[0] : null;
-        if (primaryLight == null) {
-            this.normalX = FALLBACK_NORMAL_X;
-            this.normalY = FALLBACK_NORMAL_Y;
-            this.normalZ = FALLBACK_NORMAL_Z;
-            return;
-        }
-
-        float maxComponent = Math.max(Math.abs(primaryLight.x()),
-                Math.max(Math.abs(primaryLight.y()), Math.abs(primaryLight.z())));
-        if (maxComponent < 1.0E-6F) {
-            this.normalX = FALLBACK_NORMAL_X;
-            this.normalY = FALLBACK_NORMAL_Y;
-            this.normalZ = FALLBACK_NORMAL_Z;
-            return;
-        }
-
-        // The entity shader does not normalize vertex normals. Scaling the primary light direction
-        // until its largest component reaches one makes minecraft_mix_light clamp to full brightness.
-        this.normalX = primaryLight.x() / maxComponent;
-        this.normalY = primaryLight.y() / maxComponent;
-        this.normalZ = primaryLight.z() / maxComponent;
+        // 26.x has no RenderSystem light-direction uniforms to read back; the flat entity lighting treats +Y
+        // normals as fully lit, which is what the old "scale light direction to 1" trick produced.
+        this(delegate, FALLBACK_NORMAL_X, FALLBACK_NORMAL_Y, FALLBACK_NORMAL_Z);
     }
 
     private UnshadedVertexConsumer(VertexConsumer delegate, float normalX, float normalY, float normalZ) {
@@ -111,4 +88,22 @@ public final class UnshadedVertexConsumer implements VertexConsumer {
         return this;
     }
 
+
+    @Override
+    public VertexConsumer setUv3(float u, float v) {
+        delegate.setUv3(u, v);
+        return this;
+    }
+
+    @Override
+    public VertexConsumer setLineWidth(float width) {
+        delegate.setLineWidth(width);
+        return this;
+    }
+
+    @Override
+    public VertexConsumer setColor(int color) {
+        delegate.setColor(color);
+        return this;
+    }
 }

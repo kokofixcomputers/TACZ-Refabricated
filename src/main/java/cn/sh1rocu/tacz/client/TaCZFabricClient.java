@@ -18,8 +18,9 @@ import com.tacz.guns.client.input.AimKey;
 import com.tacz.guns.client.input.GunInputHandler;
 import com.tacz.guns.client.input.ReloadKey;
 import com.tacz.guns.client.input.ShootKey;
-import com.tacz.guns.client.renderer.item.ScreenItemVboContext;
-import com.tacz.guns.client.renderer.scope.ScopeThermalRenderer;
+import com.tacz.guns.client.renderer.TaczRenderTypes;
+import com.tacz.guns.client.renderer.item.GeoItemModel;
+import com.tacz.guns.client.renderer.item.TaczItemRenderers;
 import com.tacz.guns.client.sound.SoundPlayManager;
 import com.tacz.guns.init.CommonRegistry;
 import com.tacz.guns.network.NetworkHandler;
@@ -31,12 +32,10 @@ import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationNetworking;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.Event;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.BlockHitResult;
 
 import static cn.sh1rocu.tacz.TaCZFabric.*;
@@ -47,12 +46,24 @@ public class TaCZFabricClient implements ClientModInitializer {
         ClientConfigurationNetworking.registerGlobalReceiver(SyncedEntityDataMappingS2CPacket.TYPE, SyncedEntityDataMappingS2CPacket::handle);
         NetworkHandler.registerClientReceivers();
 
+        net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry.register(ctx -> new com.tacz.guns.client.gui.pip.SmithPreviewRenderer());
+        if (System.getenv("TACZ_MIXIN_AUDIT") != null) {
+            // dev aid: force-apply every mixin now so APPLY errors show up in the log instead of mid-game
+            try {
+                org.spongepowered.asm.mixin.MixinEnvironment.getCurrentEnvironment().audit();
+            } catch (Throwable t) {
+                com.tacz.guns.GunMod.LOGGER.error("[audit] mixin audit failed", t);
+            }
+        }
         ClientSetupEvent.init();
         ModContainerScreen.registerScreens();
         ModEntitiesRender.registerEntityRenderers();
         ParticleFactories.registerParticles();
-        BuiltInRegistries.ITEM.stream().filter(item -> item instanceof IItem).forEach(clientEx ->
-                BuiltinItemRendererRegistry.INSTANCE.register(clientEx, ((IItem) clientEx).getCustomRenderer()));
+        // 26.x: no BuiltinItemRendererRegistry; items are drawn by the tacz:geo item model (see GeoItemModel).
+        TaczRenderTypes.init();
+        com.tacz.guns.client.renderer.scope.ScopeLensRenderer.init();
+        GeoItemModel.register();
+        TaczItemRenderers.register();
         GunPegboardColors.setup();
         GunPegboardColors.itemColors();
         GunPegboardColors.blockColors();
@@ -105,8 +116,19 @@ public class TaCZFabricClient implements ClientModInitializer {
 
         RenderFrameEvent.EVENT.register(RenderCrosshairEvent::onRenderTick);
 
-        RenderLivingEvent.POST.register(RenderHeadShotAABB::onRenderEntity);
+        LevelRenderEvents.AFTER_TRANSLUCENT_FEATURES.register(RenderHeadShotAABB::onRenderLevel);
+        LevelRenderEvents.COLLECT_SUBMITS.register(com.github.mcmodderanchor.simplebedrockmodel.v1.particle.world.WorldEmitterManager::onCollectSubmits);
+        ClientTickEvents.START_CLIENT_TICK.register(com.github.mcmodderanchor.simplebedrockmodel.v1.particle.world.WorldEmitterManager::onClientTick);
+        ClientPlayConnectionEvents.DISCONNECT.register(com.github.mcmodderanchor.simplebedrockmodel.v1.particle.world.WorldEmitterManager::onLoggingOut);
 
+        // SBM's own client initializer is excluded from the port; register the parts TACZ relies on for
+        // first-person bedrock particles (muzzle effects): their clock, their ticker and the camera values.
+        cn.sh1rocu.simplebedrockmodel.api.event.RenderFrameEvent.EVENT.register(com.github.mcmodderanchor.simplebedrockmodel.v1.client.event.ClientAnimationClockTicker::onRenderTick);
+        ClientPlayConnectionEvents.DISCONNECT.register(com.github.mcmodderanchor.simplebedrockmodel.v1.client.event.ClientAnimationClockTicker::onLoggingOut);
+        cn.sh1rocu.simplebedrockmodel.api.event.RenderFrameEvent.EVENT.register(com.github.mcmodderanchor.simplebedrockmodel.v1.client.handler.FirstPersonRenderHandler::tickAnimation);
+        ClientPlayConnectionEvents.DISCONNECT.register(com.github.mcmodderanchor.simplebedrockmodel.v1.client.handler.FirstPersonRenderHandler::onPlayerLoggedOut);
+        cn.sh1rocu.simplebedrockmodel.api.event.ViewportEvent.CAMERA.register(cn.sh1rocu.simplebedrockmodel.api.event.BaseEvent.LOWEST, com.github.mcmodderanchor.simplebedrockmodel.v1.particle.render.CameraStateCache::onComputeCameraAngles);
+        cn.sh1rocu.simplebedrockmodel.api.event.ViewportEvent.FOV.register(cn.sh1rocu.simplebedrockmodel.api.event.BaseEvent.LOWEST, com.github.mcmodderanchor.simplebedrockmodel.v1.particle.render.CameraStateCache::onComputeFov);
         ClientTickEvents.START_CLIENT_TICK.register(TickAnimationEvent::tickAnimation);
         ClientTickEvents.END_CLIENT_TICK.register(TickAnimationEvent::tickAnimation);
         RenderFrameEvent.EVENT.register(TickAnimationEvent::tickAnimation);
@@ -128,8 +150,8 @@ public class TaCZFabricClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(SoundPlayManager::onClientTick);
 
-        WorldRenderEvents.BEFORE_BLOCK_OUTLINE.register((ctx, hitResult) -> {
-            if (hitResult instanceof BlockHitResult blockHitResult) {
+        LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register((ctx, outline) -> {
+            if (Minecraft.getInstance().hitResult instanceof BlockHitResult blockHitResult) {
                 return GunPegboardHighlightEvent.onRenderBlockHighlight(ctx, blockHitResult);
             }
             return true;
@@ -144,33 +166,14 @@ public class TaCZFabricClient implements ClientModInitializer {
         ClientPlayConnectionEvents.DISCONNECT.addPhaseOrdering(LOW, LOWEST);
         ClientPlayConnectionEvents.DISCONNECT.register(LOWEST, ClientGunTimeResetEvent::onLoggingOut);
 
-        WorldRenderEvents.AFTER_TRANSLUCENT.register(ScopeThermalRenderer::onWorldStage);
-
         InputEvent.Key.EVENT.register(GunDisplayCaseClientInteractionEvent::onUseKey);
         InputEvent.MouseButton.Post.EVENT.register(GunDisplayCaseClientInteractionEvent::onUseMouse);
 
-        WorldRenderEvents.BEFORE_BLOCK_OUTLINE.register((ctx, hitResult) -> {
-            if (hitResult instanceof BlockHitResult blockHitResult) {
+        LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register((ctx, outline) -> {
+            if (Minecraft.getInstance().hitResult instanceof BlockHitResult blockHitResult) {
                 return GunDisplayCaseHighlightEvent.onRenderBlockHighlight(ctx, blockHitResult);
             }
             return true;
-        });
-
-        ScreenEvents.BEFORE_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
-            var event = ScreenEvents.beforeRender(screen);
-            event.addPhaseOrdering(HIGHEST, HIGH);
-            event.addPhaseOrdering(HIGH, Event.DEFAULT_PHASE);
-            event.addPhaseOrdering(Event.DEFAULT_PHASE, LOW);
-            event.addPhaseOrdering(LOW, LOWEST);
-            event.register(HIGHEST, ScreenItemVboContext::beforeScreen);
-        });
-        ScreenEvents.BEFORE_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
-            var event = ScreenEvents.afterRender(screen);
-            event.addPhaseOrdering(HIGHEST, HIGH);
-            event.addPhaseOrdering(HIGH, Event.DEFAULT_PHASE);
-            event.addPhaseOrdering(Event.DEFAULT_PHASE, LOW);
-            event.addPhaseOrdering(LOW, LOWEST);
-            event.register(LOWEST, ScreenItemVboContext::afterScreen);
         });
     }
 }

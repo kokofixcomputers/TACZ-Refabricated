@@ -2,7 +2,7 @@ package cn.sh1rocu.tacz.util.neoforge;
 
 import cn.sh1rocu.tacz.api.event.AddReloadListenerEvent;
 import cn.sh1rocu.tacz.api.event.PlayerEvent;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.server.ReloadableServerResources;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.world.entity.player.Player;
@@ -18,7 +18,7 @@ public class EventHooks {
         PlayerEvent.LOGGED_OUT.invoker().post(new PlayerEvent.PlayerLoggedOutEvent(player));
     }
 
-    public static List<PreparableReloadListener> onResourceReload(ReloadableServerResources serverResources, RegistryAccess registryAccess) {
+    public static List<PreparableReloadListener> onResourceReload(ReloadableServerResources serverResources, HolderLookup.Provider registryAccess) {
         AddReloadListenerEvent event = new AddReloadListenerEvent(serverResources, registryAccess);
         AddReloadListenerEvent.CALLBACK.invoker().post(event);
         return event.getListeners();

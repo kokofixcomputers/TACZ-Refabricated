@@ -20,7 +20,7 @@ public class EntityMixin implements IEntityPersistentData {
 
     @Inject(method = "remove", at = @At("TAIL"))
     private void remove(Entity.RemovalReason reason, CallbackInfo ci) {
-        if (!this.level.isClientSide) {
+        if (!this.level.isClientSide()) {
             EntityRemoveEvent event = new EntityRemoveEvent((Entity) (Object) this);
             EntityRemoveEvent.EVENT.invoker().onEntityRemove(event);
         }
@@ -38,17 +38,15 @@ public class EntityMixin implements IEntityPersistentData {
         return tacz$persistentData;
     }
 
-    @Inject(method = "saveWithoutId", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;addAdditionalSaveData(Lnet/minecraft/nbt/CompoundTag;)V"))
-    private void tacz$savePersistentData(CompoundTag nbt, CallbackInfoReturnable<CompoundTag> cir) {
+    @Inject(method = "saveWithoutId", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;addAdditionalSaveData(Lnet/minecraft/world/level/storage/ValueOutput;)V"))
+    private void tacz$savePersistentData(net.minecraft.world.level.storage.ValueOutput output, CallbackInfo ci) {
         if (this.tacz$persistentData != null) {
-            nbt.put("NeoForgeData", this.tacz$persistentData.copy());
+            output.store("NeoForgeData", CompoundTag.CODEC, this.tacz$persistentData.copy());
         }
     }
 
-    @Inject(method = "load", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;readAdditionalSaveData(Lnet/minecraft/nbt/CompoundTag;)V"))
-    private void tacz$loadPersistentData(CompoundTag nbt, CallbackInfo ci) {
-        if (nbt.contains("NeoForgeData", 10)) {
-            tacz$persistentData = nbt.getCompound("NeoForgeData");
-        }
+    @Inject(method = "load", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;readAdditionalSaveData(Lnet/minecraft/world/level/storage/ValueInput;)V"))
+    private void tacz$loadPersistentData(net.minecraft.world.level.storage.ValueInput input, CallbackInfo ci) {
+        input.read("NeoForgeData", CompoundTag.CODEC).ifPresent(tag -> tacz$persistentData = tag);
     }
 }

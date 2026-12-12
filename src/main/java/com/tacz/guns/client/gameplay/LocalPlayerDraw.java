@@ -10,7 +10,7 @@ import com.tacz.guns.network.message.ClientMessagePlayerDrawGun;
 import com.tacz.guns.resource.modifier.AttachmentPropertyManager;
 import com.tacz.guns.util.time.GunTime;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
+import com.github.mcmodderanchor.simplebedrockmodel.v1.client.renderer.GeoItemRenderers;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -48,10 +48,10 @@ public class LocalPlayerDraw {
         ClientPlayNetworking.send(ClientMessagePlayerDrawGun.INSTANCE);
         GunDrawEvent.CALLBACK.invoker().post(new GunDrawEvent(player, lastItem, currentItem, LogicalSide.CLIENT));
 
-//        // 不处于收枪状态时才能收枪
-//        if (drawTime >= 0) {
-//            doPutAway(lastItem, putAwayTime);
-//        }
+        // 不处于收枪状态时才能收枪
+        if (drawTime >= 0) {
+            doPutAway(lastItem, putAwayTime);
+        }
 
         // 异步放映抬枪动画
         if (currentGun != null) {
@@ -68,17 +68,17 @@ public class LocalPlayerDraw {
                 data.drawFuture.cancel(false);
             }
             // 根据 put away time 预定 draw 行为（仅播放音效，状态机的初始化为了保证一致性已经移动）
-//            data.drawFuture = LocalPlayerDataHolder.SCHEDULED_EXECUTOR_SERVICE.schedule(() -> {
-//                ((BlockableEventLoopAccessor) Minecraft.getInstance()).tacz$submitAsync(() -> {
-//                    SoundPlayManager.stopPlayGunSound();
-//                    SoundPlayManager.playDrawSound(player, display);
-//                });
-//            }, putAwayTime, TimeUnit.MILLISECONDS);
+            data.drawFuture = LocalPlayerDataHolder.SCHEDULED_EXECUTOR_SERVICE.schedule(() -> {
+                Minecraft.getInstance().execute(() -> {
+                    SoundPlayManager.stopPlayGunSound();
+                    SoundPlayManager.playDrawSound(player, display);
+                });
+            }, putAwayTime, java.util.concurrent.TimeUnit.MILLISECONDS);
         });
     }
 
     private void doPutAway(ItemStack lastItem, long putAwayTime) {
-        if (BuiltinItemRendererRegistry.INSTANCE.get(lastItem.getItem()) instanceof AnimateGeoItemRenderer<?, ?> renderer) {
+        if (GeoItemRenderers.get(lastItem.getItem()) instanceof AnimateGeoItemRenderer<?, ?> renderer) {
             renderer.tryExit(lastItem, putAwayTime);
             TimelessAPI.getGunDisplay(lastItem).ifPresent(display -> {
                 SoundPlayManager.stopPlayGunSound();
@@ -88,7 +88,7 @@ public class LocalPlayerDraw {
     }
 
     private long getDrawTime(ItemStack lastItem, IGun lastGun, long drawTime) {
-        if (BuiltinItemRendererRegistry.INSTANCE.get(lastItem.getItem()) instanceof AnimateGeoItemRenderer<?, ?> renderer) {
+        if (GeoItemRenderers.get(lastItem.getItem()) instanceof AnimateGeoItemRenderer<?, ?> renderer) {
             long putAwayTime = renderer.getPutAwayTime(lastItem);
             if (drawTime > putAwayTime) {
                 drawTime = putAwayTime;

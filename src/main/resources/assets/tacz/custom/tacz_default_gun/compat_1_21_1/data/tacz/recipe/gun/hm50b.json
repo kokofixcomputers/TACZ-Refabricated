@@ -2,33 +2,23 @@
   "type": "tacz:gun_smith_table_crafting",
   "materials": [
     {
-      "item": {
-        "tag": "c:ingots/iron"
-      },
+      "item": "#c:ingots/iron",
       "count": 350
     },
     {
-      "item": {
-        "tag": "c:ingots/gold"
-      },
+      "item": "#c:ingots/gold",
       "count": 60
     },
     {
-      "item": {
-        "tag": "c:gems/diamond"
-      },
+      "item": "#c:gems/diamond",
       "count": 16
     },
     {
-      "item": {
-        "tag": "c:ingots/netherite"
-      },
+      "item": "#c:ingots/netherite",
       "count": 3
     },
     {
-      "item": {
-        "tag": "c:rods/blaze"
-      },
+      "item": "#c:rods/blaze",
       "count": 5
     }
   ],

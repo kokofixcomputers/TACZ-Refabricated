@@ -7,16 +7,15 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import org.lwjgl.glfw.GLFW;
 
 import static com.tacz.guns.util.InputExtraCheck.isInGame;
 
 @Environment(EnvType.CLIENT)
 public class UnloadKey {
     public static final KeyMapping UNLOAD_KEY = new KeyMapping("key.tacz.unload.desc",
-            InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_R,
-            "key.category.tacz");
+            InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_R,
+            com.tacz.guns.client.input.TaczKeyCategory.CATEGORY);
 
     public static void onUnloadPress() {
         if (!isInGame()) {

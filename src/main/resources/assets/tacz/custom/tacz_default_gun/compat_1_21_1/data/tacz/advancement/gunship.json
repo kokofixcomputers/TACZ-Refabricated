@@ -20,14 +20,18 @@
       "trigger": "minecraft:player_killed_entity",
       "conditions": {
         "player": {
-          "equipment": {
-            "mainhand": {
-              "items": [
-                "tacz:modern_kinetic_gun"
-              ]
-            }
-          },
-          "nbt": "{FallFlying: 1b}"
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "mainhand": {
+                "items": [
+                  "tacz:modern_kinetic_gun"
+                ]
+              }
+            },
+            "minecraft:nbt": "{FallFlying: 1b}"
+          }
         }
       }
     }

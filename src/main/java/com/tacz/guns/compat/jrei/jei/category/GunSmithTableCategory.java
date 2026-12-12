@@ -67,8 +67,8 @@ public class GunSmithTableCategory implements IRecipeCategory<RecipeHolder<GunSm
     private List<ItemStack> getInput(List<GunSmithTableIngredient> inputs, int index) {
         if (index < inputs.size()) {
             GunSmithTableIngredient ingredient = inputs.get(index);
-            ItemStack[] items = ingredient.getIngredient().getItems();
-            return Arrays.stream(items).map(stack -> stack.copyWithCount(ingredient.getCount())).toList();
+            java.util.List<ItemStack> items = ingredient.getIngredient().items().map(h -> new ItemStack(h.value())).toList();
+            return items.stream().map(stack -> stack.copyWithCount(ingredient.getCount())).toList();
         }
         return Collections.singletonList(ItemStack.EMPTY);
     }
@@ -79,9 +79,13 @@ public class GunSmithTableCategory implements IRecipeCategory<RecipeHolder<GunSm
     }
 
     @Override
-    @SuppressWarnings("removal")
-    public IDrawable getBackground() {
-        return bgDraw;
+    public int getWidth() {
+        return bgDraw.getWidth();
+    }
+
+    @Override
+    public int getHeight() {
+        return bgDraw.getHeight();
     }
 
     @Override

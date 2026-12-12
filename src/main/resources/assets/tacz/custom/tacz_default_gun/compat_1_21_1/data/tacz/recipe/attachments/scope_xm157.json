@@ -1,45 +1,31 @@
 {
   "materials": [
     {
-      "item": {
-        "tag": "c:ingots/iron"
-      },
+      "item": "#c:ingots/iron",
       "count": 24
     },
     {
-      "item": {
-        "tag": "c:gems/amethyst"
-      },
+      "item": "#c:gems/amethyst",
       "count": 12
     },
     {
-      "item": {
-        "tag": "c:dusts/glowstone"
-      },
+      "item": "#c:dusts/glowstone",
       "count": 8
     },
     {
-      "item": {
-        "tag": "c:dusts/redstone"
-      },
+      "item": "#c:dusts/redstone",
       "count": 16
     },
     {
-      "item": {
-        "tag": "c:gems/diamond"
-      },
+      "item": "#c:gems/diamond",
       "count": 3
     },
     {
-      "item": {
-        "item": "minecraft:observer"
-      },
+      "item": "minecraft:observer",
       "count": 2
     },
     {
-      "item": {
-        "item": "minecraft:ender_eye"
-      },
+      "item": "minecraft:ender_eye",
       "count": 1
     }
   ],

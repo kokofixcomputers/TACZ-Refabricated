@@ -41,7 +41,7 @@ public abstract class PlayerMixin extends LivingEntity {
     }
 
     @Inject(method = "<init>", at = @At("TAIL"))
-    private void tacz$initClass(Level world, BlockPos pos, float yaw, GameProfile gameProfile, CallbackInfo ci) {
+    private void tacz$initClass(Level world, GameProfile gameProfile, CallbackInfo ci) {
         this.playerMainHandler = LazyOptional.of(() ->
                 new PlayerMainInvWrapper(this.inventory));
         this.playerEquipmentHandler = LazyOptional.of(() ->

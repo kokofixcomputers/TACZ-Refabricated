@@ -3,10 +3,10 @@ package com.tacz.guns.compat.iris;
 import net.irisshaders.batchedentityrendering.impl.FullyBufferedMultiBufferSource;
 import net.irisshaders.iris.Iris;
 import net.irisshaders.iris.shadows.ShadowRenderingState;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.github.mcmodderanchor.simplebedrockmodel.v1.client.render.SbmBufferSource;
 
 public class IrisCompatInner {
-    public static MultiBufferSource getHandBufferSource() {
+    public static SbmBufferSource getHandBufferSource() {
         var renderer = net.irisshaders.iris.pathways.HandRenderer.INSTANCE;
         return Iris.isPackInUseQuick() && renderer.isActive() ? renderer.getBufferSource() : null;
     }
@@ -19,7 +19,7 @@ public class IrisCompatInner {
         return ShadowRenderingState.areShadowsCurrentlyBeingRendered();
     }
 
-    public static boolean endBatch(MultiBufferSource bufferSource) {
+    public static boolean endBatch(SbmBufferSource bufferSource) {
         if (bufferSource instanceof FullyBufferedMultiBufferSource fullyBufferedMultiBufferSource) {
             fullyBufferedMultiBufferSource.endBatch();
             return true;

@@ -5,7 +5,7 @@ import com.tacz.guns.GunMod;
 import com.tacz.guns.api.vmlib.LuaLibrary;
 import net.fabricmc.fabric.api.resource.IdentifiableResourceReloadListener;
 import net.minecraft.resources.FileToIdConverter;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
@@ -32,9 +32,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
-public class ScriptManager extends SimplePreparableReloadListener<Map<ResourceLocation, Supplier<LuaTable>>> implements IdentifiableResourceReloadListener {
+public class ScriptManager extends SimplePreparableReloadListener<Map<Identifier, Supplier<LuaTable>>> implements IdentifiableResourceReloadListener {
     private static final Marker MARKER = MarkerFactory.getMarker("ScriptLoader");
-    private volatile Map<ResourceLocation, LuaTable> scriptMap = Map.of();
+    private volatile Map<Identifier, LuaTable> scriptMap = Map.of();
     private final FileToIdConverter fileToIdConverter;
     private final List<LuaLibrary> libraries;
 
@@ -45,12 +45,12 @@ public class ScriptManager extends SimplePreparableReloadListener<Map<ResourceLo
 
     @Override
     @NotNull
-    protected Map<ResourceLocation, Supplier<LuaTable>> prepare(ResourceManager pResourceManager, ProfilerFiller pProfiler) {
-        Map<ResourceLocation, Supplier<LuaTable>> scripts = new LinkedHashMap<>();
+    protected Map<Identifier, Supplier<LuaTable>> prepare(ResourceManager pResourceManager, ProfilerFiller pProfiler) {
+        Map<Identifier, Supplier<LuaTable>> scripts = new LinkedHashMap<>();
         Map<String, Supplier<LuaTable>> modules = new HashMap<>();
         Globals globals = createGlobals(modules);
         fileToIdConverter.listMatchingResources(pResourceManager).forEach((location, resource) -> {
-            ResourceLocation id = fileToIdConverter.fileToId(location);
+            Identifier id = fileToIdConverter.fileToId(location);
             String name = id.getNamespace() + "_" + id.getPath();
             Supplier<LuaTable> loader = moduleLoader(globals, name, resource);
             scripts.put(id, loader);
@@ -65,8 +65,8 @@ public class ScriptManager extends SimplePreparableReloadListener<Map<ResourceLo
     }
 
     @Override
-    protected void apply(Map<ResourceLocation, Supplier<LuaTable>> scripts, ResourceManager pResourceManager, ProfilerFiller pProfiler) {
-        Map<ResourceLocation, LuaTable> loaded = new HashMap<>();
+    protected void apply(Map<Identifier, Supplier<LuaTable>> scripts, ResourceManager pResourceManager, ProfilerFiller pProfiler) {
+        Map<Identifier, LuaTable> loaded = new HashMap<>();
         scripts.forEach((id, loader) -> {
             try {
                 loaded.put(id, loader.get());
@@ -103,7 +103,7 @@ public class ScriptManager extends SimplePreparableReloadListener<Map<ResourceLo
         };
     }
 
-    public LuaTable getScript(ResourceLocation id) {
+    public LuaTable getScript(Identifier id) {
         return scriptMap.get(id);
     }
 
@@ -147,10 +147,10 @@ public class ScriptManager extends SimplePreparableReloadListener<Map<ResourceLo
         return globals;
     }
 
-    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(GunMod.MOD_ID, "script_manager");
+    public static final Identifier ID = Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "script_manager");
 
     @Override
-    public ResourceLocation getFabricId() {
+    public Identifier getFabricId() {
         return ID;
     }
 }

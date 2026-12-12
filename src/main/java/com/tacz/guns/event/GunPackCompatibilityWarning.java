@@ -33,16 +33,16 @@ public final class GunPackCompatibilityWarning {
 
         Component guide = Component.translatable("message.tacz.pack_compatibility.guide")
                 .withStyle(style -> style.withColor(ChatFormatting.GREEN).withUnderlined(true)
-                        .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, COMMAND_PREFIX + GUIDE_COMMAND))
-                        .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
+                        .withClickEvent(new ClickEvent.RunCommand(COMMAND_PREFIX + GUIDE_COMMAND))
+                        .withHoverEvent(new HoverEvent.ShowText(
                                 Component.translatable("message.tacz.pack_compatibility.guide.hover"))));
         Component dismiss = Component.translatable("message.tacz.pack_compatibility.dismiss")
                 .withStyle(style -> style.withColor(ChatFormatting.GRAY).withUnderlined(true)
-                        .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, COMMAND_PREFIX + DISMISS_COMMAND)));
+                        .withClickEvent(new ClickEvent.RunCommand(COMMAND_PREFIX + DISMISS_COMMAND)));
         Component actions = Component.empty().append(guide).append(" ").append(dismiss);
         String packList = "  - " + String.join("\n  - ", packs);
         player.sendSystemMessage(Component.translatable("message.tacz.pre")
                 .append(Component.translatable(WARNING_KEY,
-                        SharedConstants.getCurrentVersion().getName(), actions, packList).withStyle(ChatFormatting.YELLOW)));
+                        SharedConstants.getCurrentVersion().name(), actions, packList).withStyle(ChatFormatting.YELLOW)));
     }
 }

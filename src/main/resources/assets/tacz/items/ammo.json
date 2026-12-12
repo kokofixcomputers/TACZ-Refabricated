@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "tacz:geo",
+    "base": "tacz:item/ammo"
+  }
+}

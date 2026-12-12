@@ -1,92 +1,65 @@
 package com.tacz.guns.compat.ar;
 
-import com.google.common.util.concurrent.Runnables;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.fabricmc.loader.api.FabricLoader;
 
-public class ARCompat {
+/**
+ * STAGE1 stub. Accelerated Rendering has no 26.3 build and its approach (replacing immediate-mode buffers) does not
+ * apply to the 26.x submit pipeline. Original implementation is in git history (ARCompatImpl is excluded from the build).
+ */
+public final class ARCompat {
+    public static final String MOD_ID = "acceleratedrendering";
+    public static boolean LOADED = false;
 
-	public static final String MOD_ID = "acceleratedrendering";
+    public static void init() {
+    }
 
-	public static boolean LOADED;
+    public static boolean shouldAccelerate() {
+        return false;
+    }
 
-	public static void init() {
-		LOADED = FabricLoader.getInstance().isModLoaded(MOD_ID);
-	}
+    public static boolean isAccelerated(VertexConsumer vertexConsumer) {
+        return false;
+    }
 
-	public static boolean shouldAccelerate() {
-		return LOADED && ARCompatImpl.shouldAccelerate();
-	}
+    public static void setRenderingLevel() {
+    }
 
-	public static boolean isAccelerated(VertexConsumer vertexConsumer) {
-		return LOADED && ARCompatImpl.isAccelerated(vertexConsumer);
-	}
+    public static void resetRenderingLevel() {
+    }
 
-	public static void setRenderingLevel() {
-		if (LOADED) ARCompatImpl.setRenderingLevel();
-	}
+    public static void setRenderLayer(int layer) {
+    }
 
-	public static void resetRenderingLevel() {
-		if (LOADED) ARCompatImpl.resetRenderingLevel();
-	}
+    public static void setRenderBeforeFunction(Runnable runnable) {
+    }
 
-	public static void setRenderLayer(int layer) {
-		if (LOADED) ARCompatImpl.setRenderLayer(layer);
-	}
+    public static void setRenderAfterFunction(Runnable runnable) {
+    }
 
-	public static void setRenderBeforeFunction(Runnable runnable) {
-		if (LOADED) ARCompatImpl.setRenderBeforeFunction(runnable);
-	}
+    public static Runnable getRenderBeforeFunction() {
+        return null;
+    }
 
-	public static void setRenderAfterFunction(Runnable runnable) {
-		if (LOADED) ARCompatImpl.setRenderAfterFunction(runnable);
-	}
+    public static Runnable getRenderAfterFunction() {
+        return null;
+    }
 
-	public static Runnable getRenderBeforeFunction() {
-		return LOADED ? ARCompatImpl.getRenderBeforeFunction() : Runnables.doNothing();
-	}
+    public static void resetRenderLayer() {
+    }
 
-	public static Runnable getRenderAfterFunction() {
-		return LOADED ? ARCompatImpl.getRenderAfterFunction() : Runnables.doNothing();
-	}
+    public static void resetRenderBeforeFunction() {
+    }
 
-	public static void resetRenderLayer() {
-		if (LOADED) ARCompatImpl.resetRenderLayer();
-	}
+    public static void resetRenderAfterFunction() {
+    }
 
-	public static void resetRenderBeforeFunction() {
-		if (LOADED) ARCompatImpl.resetRenderBeforeFunction();
-	}
+    public static void disableAcceleration() {
+    }
 
-	public static void resetRenderAfterFunction() {
-		if (LOADED) ARCompatImpl.resetRenderAfterFunction();
-	}
+    public static void resetAcceleration() {
+    }
 
-	public static void disableAcceleration() {
-		if (LOADED) ARCompatImpl.disableAcceleration();
-	}
-
-	public static void resetAcceleration() {
-		if (LOADED) ARCompatImpl.resetAcceleration();
-	}
-
-	// 防止类意外加载 (直接在BeamRenderer类使用AcceleratedBeamRenderer.INSTANCE在会触发类加载)
-	public static void renderLaser(
-			VertexConsumer extension,
-			float z,
-			float width,
-			boolean fadeOut,
-			PoseStack poseStack,
-			int color
-	) {
-		if (LOADED) ARCompatImpl.renderLaser(
-				extension,
-				z,
-				width,
-				fadeOut,
-				poseStack,
-				color
-		);
-	}
+    public static void renderLaser(VertexConsumer extension, float z, float width, boolean fadeOut, PoseStack poseStack, int color) {
+    }
 }

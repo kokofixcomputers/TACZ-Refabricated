@@ -8,16 +8,15 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import org.lwjgl.glfw.GLFW;
 
 import static com.tacz.guns.util.InputExtraCheck.isInGame;
 
 @Environment(EnvType.CLIENT)
 public class FireSelectKey {
     public static final KeyMapping FIRE_SELECT_KEY = new KeyMapping("key.tacz.fire_select.desc",
-            InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_G,
-            "key.category.tacz");
+            InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_G,
+            com.tacz.guns.client.input.TaczKeyCategory.CATEGORY);
 
     public static boolean onFireSelectControllerPress(boolean isPress) {
         return isPress && onFireSelectPress();

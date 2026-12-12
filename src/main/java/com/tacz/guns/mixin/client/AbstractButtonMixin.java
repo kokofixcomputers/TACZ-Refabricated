@@ -13,8 +13,8 @@ public class AbstractButtonMixin {
     /**
      * 记录点击按钮的时间，后续方便给予射击冷却，防止点击按钮后误触开火
      */
-    @Inject(method = "onClick(DD)V", at = @At("HEAD"))
-    public void onClickHead(double mouseX, double mouseY, CallbackInfo ci) {
+    @Inject(method = "onClick(Lnet/minecraft/client/input/MouseButtonEvent;Z)V", at = @At("HEAD"))
+    public void onClickHead(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick, CallbackInfo ci) {
         LocalPlayerDataHolder.clientClickButtonTimestamp = GunTime.nowMillis();
     }
 }

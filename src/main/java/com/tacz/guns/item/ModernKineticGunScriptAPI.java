@@ -35,7 +35,7 @@ import com.tacz.guns.util.time.GunTime;
 import it.unimi.dsi.fastutil.Pair;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -68,9 +68,9 @@ public class ModernKineticGunScriptAPI {
 
     private CommonGunIndex gunIndex;
 
-    private ResourceLocation gunId;
+    private Identifier gunId;
 
-    private ResourceLocation gunDisplayId;
+    private Identifier gunDisplayId;
 
     private Supplier<Float> pitchSupplier;
 
@@ -193,7 +193,7 @@ public class ModernKineticGunScriptAPI {
                 applyRecoilPush(cacheProperty, bulletAmount, pitch, yaw);
                 // 生成子弹
                 Level world = shooter.level();
-                ResourceLocation ammoId = gunData.getAmmoId();
+                Identifier ammoId = gunData.getAmmoId();
                 for (int i = 0; i < bulletAmount; i++) {
                     boolean isTracer = bulletData.hasTracerAmmo() && gunOperator.nextBulletIsTracer(bulletData.getTracerCountInterval());
                     EntityKineticBullet bullet = new EntityKineticBullet(world, shooter, itemStack, ammoId, gunId,

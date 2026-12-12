@@ -10,7 +10,7 @@ import tschipp.carryon.config.ConfigLoader;
 @Mixin(ConfigLoader.class)
 public class ConfigLoaderMixin {
     @Inject(remap = false, method = "onConfigLoaded", at = @At("TAIL"))
-    private static void onConfigLoaded(CallbackInfo ci) {
+    private static void onConfigLoaded(net.minecraft.core.HolderLookup.Provider provider, CallbackInfo ci) {
         BlackList.addBlackList();
     }
 }

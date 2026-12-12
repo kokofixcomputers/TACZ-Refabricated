@@ -2,91 +2,50 @@ package com.tacz.guns.mixin.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.tacz.guns.api.client.event.BeforeRenderHandEvent;
-import com.tacz.guns.api.client.other.KeepingItemRenderer;
-import com.tacz.guns.util.time.GunTime;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.ItemInHandRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;
+import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import com.github.mcmodderanchor.simplebedrockmodel.v1.client.render.RecordingBufferSource;
+import com.tacz.guns.client.event.FirstPersonRenderEvent;
+import com.tacz.guns.util.RenderHelper;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
 
-@Mixin(ItemInHandRenderer.class)
-public class ItemInHandRendererMixin implements KeepingItemRenderer {
-    @Shadow
-    private float mainHandHeight;
-    @Shadow
-    private float oMainHandHeight;
-    @Shadow
-    private ItemStack mainHandItem;
-    @Unique
-    private ItemStack tacz$KeepItem;
-    @Unique
-    private long tacz$KeepTimeMs;
-    @Unique
-    private long tacz$KeepTimestamp;
-    @Unique
-    private long tacz$KeepEpoch = -1;
-
-    @Inject(method = "renderHandsWithItems", at = @At("HEAD"))
-    public void beforeHandRender(float pPartialTicks, PoseStack pMatrixStack, MultiBufferSource.BufferSource pBuffer, LocalPlayer pPlayerEntity, int pCombinedLight, CallbackInfo ci) {
-        BeforeRenderHandEvent.CALLBACK.invoker().post(new BeforeRenderHandEvent(pMatrixStack));
+/** 26.x: fires BeforeRenderHandEvent (camera animation on the hand pose stack) at the start of the hands pass. */
+@Mixin(FirstPersonHandsAndItemsRenderer.class)
+public class ItemInHandRendererMixin {
+    @Inject(method = "submitHandsWithItems", at = @At("HEAD"))
+    private void tacz$beforeHandRender(float partialTicks, PoseStack poseStack, SubmitNodeCollector collector,
+                                       PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state, CallbackInfo ci) {
+        BeforeRenderHandEvent.CALLBACK.invoker().post(new BeforeRenderHandEvent(poseStack));
     }
 
-    @Inject(method = "tick", at = @At("HEAD"))
-    public void cancelEquippedProgress(CallbackInfo ci) {
-//        if (Minecraft.getInstance().player == null) {
-//            return;
-//        }
-//        if (tacz$KeepItem != null) {
-//            long time = GunTime.nowMillis() - tacz$KeepTimestamp;
-//            if (time < tacz$KeepTimeMs) {
-//                mainHandHeight = 1.0f;
-//                oMainHandHeight = 1.0f;
-//                mainHandItem = tacz$KeepItem;
-//                return;
-//            }
-//        }
-//        ItemStack itemStack = Minecraft.getInstance().player.getMainHandItem();
-//        IGun iGun = IGun.getIGunOrNull(itemStack);
-//        if (iGun != null) {
-//            mainHandHeight = 1.0f;
-//            oMainHandHeight = 1.0f;
-//            mainHandItem = itemStack;
-//        }
-    }
-
-    @Unique
-    @Override
-    public void keep(ItemStack itemStack, long timeMs) {
-        if (tacz$KeepItem != null && tacz$KeepEpoch == GunTime.epoch()
-                && GunTime.isWithin(tacz$KeepTimestamp, tacz$KeepTimeMs)) {
+    /** Replaces vanilla first-person item rendering for TACZ guns (the old RenderHandEvent hook). */
+    @Inject(method = "submitArmWithItem", at = @At("HEAD"), cancellable = true)
+    private void tacz$renderGunInHand(PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state, float partialTicks,
+                                      float xRot, InteractionHand hand, float attack, ItemStack itemStack, float inverseArmHeight,
+                                      PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, CallbackInfo ci) {
+        if (itemStack.isEmpty() && hand == InteractionHand.MAIN_HAND) {
             return;
         }
-        this.tacz$KeepTimeMs = timeMs;
-        this.tacz$KeepTimestamp = GunTime.nowMillis();
-        this.tacz$KeepEpoch = GunTime.epoch();
-        this.tacz$KeepItem = itemStack;
-        this.mainHandItem = itemStack;
-    }
-
-    @Override
-    public ItemStack getCurrentItem() {
-        if (Minecraft.getInstance().player == null) {
-            return mainHandItem;
+        RecordingBufferSource source = new RecordingBufferSource();
+        // Reserve submission order: scope lens depth must be replayed before the scope body it masks.
+        source.getBuffer(com.tacz.guns.client.renderer.TaczRenderTypes.OCULAR_DEPTH);
+        RenderHelper.begin(source, collector);
+        boolean cancel;
+        try {
+            cancel = FirstPersonRenderEvent.renderHand(hand, itemStack, poseStack, source, lightCoords, partialTicks);
+        } finally {
+            RenderHelper.end();
         }
-        if (tacz$KeepItem != null) {
-            if (tacz$KeepEpoch == GunTime.epoch() && GunTime.isWithin(tacz$KeepTimestamp, tacz$KeepTimeMs)) {
-                return tacz$KeepItem;
-            } else {
-                tacz$KeepItem = null;
-            }
+        if (cancel) {
+            source.flush(collector);
+            ci.cancel();
         }
-        return mainHandItem;
     }
 }

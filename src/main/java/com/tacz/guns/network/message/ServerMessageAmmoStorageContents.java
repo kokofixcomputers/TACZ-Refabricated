@@ -10,7 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
@@ -19,7 +19,7 @@ import java.util.List;
 public record ServerMessageAmmoStorageContents(int containerId, int capacityStacks, long usedStacks,
                                                List<AmmoStorageEntry> entries) implements CustomPacketPayload {
     public static final CustomPacketPayload.Type<ServerMessageAmmoStorageContents> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("tacz", "server_message_ammo_storage_contents"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("tacz", "server_message_ammo_storage_contents"));
     public static final StreamCodec<RegistryFriendlyByteBuf, ServerMessageAmmoStorageContents> STREAM_CODEC =
             StreamCodec.of((buf, message) -> encode(message, buf), ServerMessageAmmoStorageContents::decode);
 

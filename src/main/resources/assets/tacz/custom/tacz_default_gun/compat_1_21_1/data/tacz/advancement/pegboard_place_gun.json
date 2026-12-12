@@ -19,28 +19,15 @@
     "dye": {
       "trigger": "minecraft:recipe_crafted",
       "conditions": {
-        "recipe_id": "tacz:gun_pegboard_dye"
-      }
-    },
-    "vanilla_dye": {
-      "trigger": "minecraft:recipe_crafted",
-      "conditions": {
-        "recipe_id": "minecraft:armor_dye",
-        "ingredients": [
-          {
-            "items": [
-              "tacz:gun_pegboard",
-              "tacz:glow_gun_pegboard"
-            ]
-          }
+        "recipes": [
+          "tacz:gun_pegboard_dye"
         ]
       }
     }
   },
   "requirements": [
     [
-      "dye",
-      "vanilla_dye"
+      "dye"
     ]
   ]
 }

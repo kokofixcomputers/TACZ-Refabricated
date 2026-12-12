@@ -31,7 +31,7 @@ public class GunSmithTableTransferHandler implements TransferHandler {
             // The table crafts from the player's inventory; transferring only selects the recipe.
             // REI doesn't restore the parent screen after this call which consumes the selection request, so need to call setScreen.
             container.requestRecipeSelection(display.getRecipeHolder().id());
-            Minecraft.getInstance().setScreen(context.getContainerScreen());
+            Minecraft.getInstance().gui.setScreen(context.getContainerScreen());
         }
 
         return Result.createSuccessful();

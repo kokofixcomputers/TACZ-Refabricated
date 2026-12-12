@@ -17,7 +17,7 @@ import com.tacz.guns.client.resource.pojo.display.gun.ControllableData;
 import com.tacz.guns.config.sync.SyncConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.EnumMap;
@@ -26,23 +26,23 @@ import java.util.Optional;
 public class ControllableInner {
     public static final BindingContext GUN_KEY_CONFLICT = new GunKeyConflict("gun_key");
     public static final BindingContext CRAWL_KEY_CONFLICT = new GunKeyConflict("crawl_key");
-    public static final ButtonBinding AIM = new ButtonBinding(Buttons.LEFT_TRIGGER, "key.tacz.aim.desc", "key.category.tacz", GUN_KEY_CONFLICT,
+    public static final ButtonBinding AIM = new ButtonBinding(Buttons.LEFT_TRIGGER, "key.tacz.aim.desc", com.tacz.guns.client.input.TaczKeyCategory.CATEGORY, GUN_KEY_CONFLICT,
             OnPressAndReleaseHandler.create(context -> isGunInputActive() ? Optional.of(() -> AimKey.onAimControllerPress(true)) : Optional.empty(), context -> { boolean active = isGunInputActive(); boolean handled = AimKey.onAimControllerPress(false); return active && handled; }));
-    public static final ButtonBinding SHOOT = new ButtonBinding(Buttons.RIGHT_TRIGGER, "key.tacz.shoot.desc", "key.category.tacz", GUN_KEY_CONFLICT,
+    public static final ButtonBinding SHOOT = new ButtonBinding(Buttons.RIGHT_TRIGGER, "key.tacz.shoot.desc", com.tacz.guns.client.input.TaczKeyCategory.CATEGORY, GUN_KEY_CONFLICT,
             OnPressAndReleaseHandler.create(context -> isGunInputActive() ? Optional.of(() -> {}) : Optional.empty(), context -> isGunInputActive()));
-    public static final ButtonBinding RELOAD = new ButtonBinding(Buttons.B, "key.tacz.reload.desc", "key.category.tacz", GUN_KEY_CONFLICT,
+    public static final ButtonBinding RELOAD = new ButtonBinding(Buttons.B, "key.tacz.reload.desc", com.tacz.guns.client.input.TaczKeyCategory.CATEGORY, GUN_KEY_CONFLICT,
             OnPressAndReleaseHandler.create(context -> isGunInputActive() ? Optional.of(() -> ReloadKey.onReloadControllerPress(true)) : Optional.empty(), context -> { boolean active = isGunInputActive(); boolean handled = ReloadKey.onReloadControllerPress(false); return active && handled; }));
-    public static final ButtonBinding MELEE = new ButtonBinding(Buttons.X, "key.tacz.melee.desc", "key.category.tacz", GUN_KEY_CONFLICT,
+    public static final ButtonBinding MELEE = new ButtonBinding(Buttons.X, "key.tacz.melee.desc", com.tacz.guns.client.input.TaczKeyCategory.CATEGORY, GUN_KEY_CONFLICT,
             OnPressAndReleaseHandler.create(context -> isGunInputActive() ? Optional.of(() -> MeleeKey.onMeleeControllerPress(true)) : Optional.empty(), context -> { boolean active = isGunInputActive(); boolean handled = MeleeKey.onMeleeControllerPress(false); return active && handled; }));
-    public static final ButtonBinding ZOOM = new ButtonBinding(Buttons.X, "key.tacz.zoom.desc", "key.category.tacz", GUN_KEY_CONFLICT,
+    public static final ButtonBinding ZOOM = new ButtonBinding(Buttons.X, "key.tacz.zoom.desc", com.tacz.guns.client.input.TaczKeyCategory.CATEGORY, GUN_KEY_CONFLICT,
             OnPressAndReleaseHandler.create(context -> isGunInputActive() ? Optional.of(() -> ZoomKey.onZoomControllerPress(true)) : Optional.empty(), context -> { boolean active = isGunInputActive(); boolean handled = ZoomKey.onZoomControllerPress(false); return active && handled; }));
-    public static final ButtonBinding CRAWL = new ButtonBinding(Buttons.LEFT_THUMB_STICK, "key.tacz.crawl.desc", "key.category.tacz", CRAWL_KEY_CONFLICT,
+    public static final ButtonBinding CRAWL = new ButtonBinding(Buttons.LEFT_THUMB_STICK, "key.tacz.crawl.desc", com.tacz.guns.client.input.TaczKeyCategory.CATEGORY, CRAWL_KEY_CONFLICT,
             OnPressAndReleaseHandler.create(context -> isCrawlInputActive() ? Optional.of(() -> CrawlKey.onCrawlControllerPress(true)) : Optional.empty(), context -> { boolean active = isCrawlInputActive(); boolean handled = CrawlKey.onCrawlControllerPress(false); return active && handled; }));
-    public static final ButtonBinding FIRE_SELECT = new ButtonBinding(Buttons.DPAD_LEFT, "key.tacz.fire_select.desc", "key.category.tacz", GUN_KEY_CONFLICT,
+    public static final ButtonBinding FIRE_SELECT = new ButtonBinding(Buttons.DPAD_LEFT, "key.tacz.fire_select.desc", com.tacz.guns.client.input.TaczKeyCategory.CATEGORY, GUN_KEY_CONFLICT,
             OnPressAndReleaseHandler.create(context -> isGunInputActive() ? Optional.of(() -> FireSelectKey.onFireSelectControllerPress(true)) : Optional.empty(), context -> { boolean active = isGunInputActive(); boolean handled = FireSelectKey.onFireSelectControllerPress(false); return active && handled; }));
-    public static final ButtonBinding INTERACT = new ButtonBinding(-1, "key.tacz.interact.desc", "key.category.tacz", GUN_KEY_CONFLICT,
+    public static final ButtonBinding INTERACT = new ButtonBinding(-1, "key.tacz.interact.desc", com.tacz.guns.client.input.TaczKeyCategory.CATEGORY, GUN_KEY_CONFLICT,
             OnPressAndReleaseHandler.create(context -> isGunInputActive() ? Optional.of(() -> InteractKey.onInteractControllerPress(true)) : Optional.empty(), context -> { boolean active = isGunInputActive(); boolean handled = InteractKey.onInteractControllerPress(false); return active && handled; }));
-    public static final ButtonBinding INSPECT = new ButtonBinding(-1, "key.tacz.inspect.desc", "key.category.tacz", GUN_KEY_CONFLICT,
+    public static final ButtonBinding INSPECT = new ButtonBinding(-1, "key.tacz.inspect.desc", com.tacz.guns.client.input.TaczKeyCategory.CATEGORY, GUN_KEY_CONFLICT,
             OnPressAndReleaseHandler.create(context -> isGunInputActive() ? Optional.of(() -> InspectKey.onInspectControllerPress(true)) : Optional.empty(), context -> { boolean active = isGunInputActive(); boolean handled = InspectKey.onInspectControllerPress(false); return active && handled; }));
 
     public static void init() {
@@ -105,7 +105,7 @@ public class ControllableInner {
     }
 
     public static class GunKeyConflict extends InGameContext {
-        protected GunKeyConflict(String id) { super(ResourceLocation.fromNamespaceAndPath(GunMod.MOD_ID, id)); }
+        protected GunKeyConflict(String id) { super(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, id)); }
         @Override
         public int priority() { return 1; }
     }

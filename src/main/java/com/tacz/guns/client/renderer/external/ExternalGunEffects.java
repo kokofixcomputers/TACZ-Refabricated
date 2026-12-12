@@ -10,7 +10,7 @@ import com.tacz.guns.client.renderer.block.DisplayGunGeometry;
 import com.tacz.guns.client.renderer.item.GunItemRendererWrapper;
 import com.tacz.guns.client.renderer.item.SbmGunTransforms;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.github.mcmodderanchor.simplebedrockmodel.v1.client.render.SbmBufferSource;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
@@ -18,7 +18,7 @@ public final class ExternalGunEffects {
     private ExternalGunEffects() {}
 
     public static void renderThirdPerson(ExternalGunAppearance.Snapshot snapshot, PoseStack pose,
-                                         MultiBufferSource buffers, int packedLight, int packedOverlay) {
+                                         SbmBufferSource buffers, int packedLight, int packedOverlay) {
         ItemStack stack = snapshot.stack();
         IGun gun = IGun.getIGunOrNull(stack);
         if (gun == null) return;
@@ -44,7 +44,7 @@ public final class ExternalGunEffects {
     }
 
     private static void renderShells(ExternalGunAppearance.Snapshot snapshot, IGun gun, PoseStack pose,
-                                     MultiBufferSource buffers, int packedLight, int packedOverlay) {
+                                     SbmBufferSource buffers, int packedLight, int packedOverlay) {
         var player = Minecraft.getInstance().player;
         if (player == null || ThirdPersonMuzzleParticleManager.currentEntity != player) return;
         var display = snapshot.display();
@@ -55,7 +55,7 @@ public final class ExternalGunEffects {
     }
 
     private static void renderLasers(ExternalGunModel model, ItemStack stack, PoseStack pose,
-                                     MultiBufferSource buffers) {
+                                     SbmBufferSource buffers) {
         var instance = model.displayInstance();
         for (int laser : instance.laserBeamBones()) {
             pose.pushPose();

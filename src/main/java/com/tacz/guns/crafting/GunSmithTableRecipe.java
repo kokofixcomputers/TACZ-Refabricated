@@ -7,9 +7,9 @@ import com.tacz.guns.resource.pojo.data.recipe.TableRecipe;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SmithingRecipeInput;
@@ -47,27 +47,47 @@ public class GunSmithTableRecipe implements Recipe<SmithingRecipeInput> {
 
     @Override
     @Deprecated
-    public ItemStack assemble(SmithingRecipeInput smithingRecipeInput, HolderLookup.Provider provider) {
+    public ItemStack assemble(SmithingRecipeInput smithingRecipeInput) {
         return ItemStack.EMPTY;
     }
 
     @Override
-    public boolean canCraftInDimensions(int pWidth, int pHeight) {
+    public boolean showNotification() {
+        return false;
+    }
+
+    @Override
+    public String group() {
+        return "";
+    }
+
+    @Override
+    public boolean isSpecial() {
+        // smith-table recipes are not placeable in a recipe book; special recipes skip vanilla's empty-ingredient warning
         return true;
     }
 
     @Override
+    public PlacementInfo placementInfo() {
+        return PlacementInfo.NOT_PLACEABLE;
+    }
+
+    @Override
+    public RecipeBookCategory recipeBookCategory() {
+        return RecipeBookCategories.CRAFTING_MISC;
+    }
+
     public ItemStack getResultItem(HolderLookup.Provider provider) {
         return this.result.getResult().copy();
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<? extends Recipe<SmithingRecipeInput>> getSerializer() {
         return ModRecipe.GUN_SMITH_TABLE_RECIPE_SERIALIZER;
     }
 
     @Override
-    public RecipeType<?> getType() {
+    public RecipeType<? extends Recipe<SmithingRecipeInput>> getType() {
         return ModRecipe.GUN_SMITH_TABLE_CRAFTING;
     }
 
@@ -87,7 +107,7 @@ public class GunSmithTableRecipe implements Recipe<SmithingRecipeInput> {
         result.init(provider);
     }
 
-    public ResourceLocation getTab() {
+    public Identifier getTab() {
         return result.getGroup();
     }
 }

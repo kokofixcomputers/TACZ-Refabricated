@@ -1,6 +1,5 @@
 package com.tacz.guns.network.message;
 
-import com.tacz.guns.client.particle.HitBlockEffectHandler;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -11,12 +10,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 
 public class ServerMessageBulletHitBlock implements CustomPacketPayload {
     public static final CustomPacketPayload.Type<ServerMessageBulletHitBlock> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("tacz", "server_message_bullet_hit_block"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("tacz", "server_message_bullet_hit_block"));
     public static final StreamCodec<RegistryFriendlyByteBuf, ServerMessageBulletHitBlock> STREAM_CODEC =
             StreamCodec.of((buf, message) -> encode(message, buf), ServerMessageBulletHitBlock::decode);
 
@@ -95,13 +94,7 @@ public class ServerMessageBulletHitBlock implements CustomPacketPayload {
         if (level == null) {
             return;
         }
-        HitBlockEffectHandler.handle(level,
-                new Vec3(message.hitX, message.hitY, message.hitZ),
-                message.direction,
-                message.blockPos,
-                message.ammoId,
-                message.gunId,
-                message.gunDisplayId,
-                message.incendiary);
+        com.tacz.guns.client.particle.HitBlockEffectHandler.handle(level, new Vec3(message.hitX, message.hitY, message.hitZ),
+                message.direction, message.blockPos, message.ammoId, message.gunId, message.gunDisplayId, message.incendiary);
     }
 }

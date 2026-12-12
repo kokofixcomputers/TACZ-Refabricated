@@ -8,8 +8,8 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.util.LightCoordsUtil;
+import com.github.mcmodderanchor.simplebedrockmodel.v1.client.render.SbmBufferSource;
 import net.minecraft.world.item.ItemDisplayContext;
 import org.joml.Quaternionf;
 
@@ -64,12 +64,12 @@ public class BedrockPart {
         render(poseStack, transformType, consumer, light, overlay, red, green, blue, alpha, RenderHelper.getBufferSource(transformType));
     }
 
-    public void render(PoseStack poseStack, ItemDisplayContext transformType, VertexConsumer consumer, int light, int overlay, float red, float green, float blue, float alpha, @Nullable MultiBufferSource bufferSource) {
+    public void render(PoseStack poseStack, ItemDisplayContext transformType, VertexConsumer consumer, int light, int overlay, float red, float green, float blue, float alpha, @Nullable SbmBufferSource bufferSource) {
         int cubePackedLight = light;
         VertexConsumer cubeConsumer = consumer;
         if (illuminated) {
             // 最大亮度
-            cubePackedLight = LightTexture.pack(15, 15);
+            cubePackedLight = LightCoordsUtil.pack(15, 15);
             cubeConsumer = UnshadedVertexConsumer.wrap(consumer);
         }
         if (this.visible) {
@@ -91,15 +91,15 @@ public class BedrockPart {
         poseStack.translate(this.offsetX, this.offsetY, this.offsetZ);
         poseStack.translate((this.x / 16.0F), (this.y / 16.0F), (this.z / 16.0F));
         if (this.zRot != 0.0F) {
-            poseStack.mulPose(Axis.ZP.rotation(this.zRot));
+            poseStack.rotate(Axis.ZP.rotation(this.zRot));
         }
         if (this.yRot != 0.0F) {
-            poseStack.mulPose(Axis.YP.rotation(this.yRot));
+            poseStack.rotate(Axis.YP.rotation(this.yRot));
         }
         if (this.xRot != 0.0F) {
-            poseStack.mulPose(Axis.XP.rotation(this.xRot));
+            poseStack.rotate(Axis.XP.rotation(this.xRot));
         }
-        poseStack.mulPose(additionalQuaternion);
+        poseStack.rotate(additionalQuaternion);
         poseStack.scale(xScale, yScale, zScale);
     }
 

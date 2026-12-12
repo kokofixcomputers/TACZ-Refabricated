@@ -50,7 +50,7 @@ public class GunSmithTableEmiRecipeHandler implements EmiRecipeHandler<GunSmithT
             return false;
         }
         context.getScreenHandler().requestRecipeSelection(taczRecipe.getSelectionRecipeId());
-        Minecraft.getInstance().setScreen(context.getScreen());
+        Minecraft.getInstance().gui.setScreen(context.getScreen());
         return true;
     }
 }

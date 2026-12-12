@@ -9,7 +9,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import org.lwjgl.glfw.GLFW;
 
 import static com.tacz.guns.util.InputExtraCheck.isInGame;
 
@@ -17,8 +16,8 @@ import static com.tacz.guns.util.InputExtraCheck.isInGame;
 public class AimKey {
     public static final KeyMapping AIM_KEY = new KeyMapping("key.tacz.aim.desc",
             InputConstants.Type.MOUSE,
-            GLFW.GLFW_MOUSE_BUTTON_RIGHT,
-            "key.category.tacz");
+            InputConstants.MOUSE_BUTTON_RIGHT,
+            com.tacz.guns.client.input.TaczKeyCategory.CATEGORY);
     private static boolean controllerAimDown;
 
     public static boolean onAimPress() {

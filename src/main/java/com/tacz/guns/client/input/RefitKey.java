@@ -9,16 +9,15 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import org.lwjgl.glfw.GLFW;
 
 import static com.tacz.guns.util.InputExtraCheck.isInGame;
 
 @Environment(EnvType.CLIENT)
 public class RefitKey {
     public static final KeyMapping REFIT_KEY = new KeyMapping("key.tacz.refit.desc",
-            InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_Z,
-            "key.category.tacz");
+            InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_Z,
+            com.tacz.guns.client.input.TaczKeyCategory.CATEGORY);
 
     public static void onRefitPress() {
         if (!isInGame()) {
@@ -36,6 +35,6 @@ public class RefitKey {
         if (iGun != null && iGun.hasAttachmentLock(player.getMainHandItem())) {
             return;
         }
-        mc.setScreen(new GunRefitScreen());
+        mc.gui.setScreen(new GunRefitScreen());
     }
 }

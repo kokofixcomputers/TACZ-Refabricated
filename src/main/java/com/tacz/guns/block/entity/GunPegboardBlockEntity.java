@@ -7,6 +7,9 @@ import com.tacz.guns.init.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import com.mojang.serialization.Codec;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.Packet;
@@ -27,7 +30,7 @@ public class GunPegboardBlockEntity extends BlockEntity implements GunDisplayBlo
     public static final int SLOTS_PER_FACE = GRID_SIZE * GRID_SIZE;
     // 原有 0..15 槽位保持不变，16..31 属于折面；转角时每面仅启用三列。
     public static final int SLOT_COUNT = SLOTS_PER_FACE * 2;
-    public static final BlockEntityType<GunPegboardBlockEntity> TYPE = BlockEntityType.Builder.of(GunPegboardBlockEntity::new, ModBlocks.GUN_PEGBOARD, ModBlocks.GLOW_GUN_PEGBOARD).build(null);
+    public static final BlockEntityType<GunPegboardBlockEntity> TYPE = new BlockEntityType<>(GunPegboardBlockEntity::new, java.util.Set.of(ModBlocks.GUN_PEGBOARD, ModBlocks.GLOW_GUN_PEGBOARD));
     private static final String ITEMS_TAG = "Items";
     private static final String SLOT_TAG = "Slot";
     private static final String ITEM_TAG = "Item";
@@ -240,32 +243,27 @@ public class GunPegboardBlockEntity extends BlockEntity implements GunDisplayBlo
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        color = tag.contains(COLOR_TAG, Tag.TAG_INT) ? tag.getInt(COLOR_TAG) & 0xFFFFFF : -1;
-        inheritedColor = color >= 0 && tag.getBoolean(INHERITED_COLOR_TAG);
+    protected void loadAdditional(ValueInput tag) {
+        super.loadAdditional(tag);
+        color = tag.getInt(COLOR_TAG).map(c -> c & 0xFFFFFF).orElse(-1);
+        inheritedColor = color >= 0 && tag.getBooleanOr(INHERITED_COLOR_TAG, false);
         ItemStack[] previousItems = items.clone();
         byte[] previousRotations = rotations.clone();
         for (int i = 0; i < items.length; i++) {
             items[i] = ItemStack.EMPTY;
             rotations[i] = 0;
         }
-        if (tag.contains(ITEMS_TAG, Tag.TAG_LIST)) {
-            ListTag list = tag.getList(ITEMS_TAG, Tag.TAG_COMPOUND);
-            for (int i = 0; i < list.size(); i++) {
-                CompoundTag entry = list.getCompound(i);
-                int slot = entry.getByte(SLOT_TAG) & 255;
-                if (isValidSlot(slot) && entry.contains(ITEM_TAG, Tag.TAG_COMPOUND)) {
-                    items[slot] = ItemStack.parseOptional(registries, entry.getCompound(ITEM_TAG));
-                }
+        tag.childrenListOrEmpty(ITEMS_TAG).stream().forEach(entry -> {
+            int slot = entry.getByteOr(SLOT_TAG, (byte) 0) & 255;
+            if (isValidSlot(slot)) {
+                entry.read(ITEM_TAG, ItemStack.OPTIONAL_CODEC).ifPresent(stack -> items[slot] = stack);
             }
-        }
-        if (tag.contains(ROTATIONS_TAG, Tag.TAG_BYTE_ARRAY)) {
-            byte[] saved = tag.getByteArray(ROTATIONS_TAG);
-            System.arraycopy(saved, 0, rotations, 0, Math.min(saved.length, rotations.length));
-        }
+        });
+        tag.read(ROTATIONS_TAG, Codec.BYTE.listOf()).ifPresent(saved -> {
+            for (int i = 0; i < Math.min(saved.size(), rotations.length); i++) rotations[i] = saved.get(i);
+        });
         PegboardShape shape = getBlockState().getValue(GunPegboardBlock.SHAPE);
-        String savedShape = tag.getString(SLOT_SHAPE_TAG);
+        String savedShape = tag.getStringOr(SLOT_SHAPE_TAG, "");
         // 结构镜像只转换方块状态；左右转角互换时，同步镜像每面的槽位列和旋转角度。
         boolean mirrored = shape == PegboardShape.CORNER_LEFT
                 && savedShape.equals(PegboardShape.CORNER_RIGHT.getSerializedName())
@@ -289,28 +287,27 @@ public class GunPegboardBlockEntity extends BlockEntity implements GunDisplayBlo
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
         tag.putString(SLOT_SHAPE_TAG, getBlockState().getValue(GunPegboardBlock.SHAPE).getSerializedName());
         if (color >= 0) tag.putInt(COLOR_TAG, color);
         if (inheritedColor) tag.putBoolean(INHERITED_COLOR_TAG, true);
-        ListTag list = new ListTag();
+        ValueOutput.ValueOutputList list = tag.childrenList(ITEMS_TAG);
         for (int i = 0; i < items.length; i++) {
             if (!items[i].isEmpty()) {
-                CompoundTag entry = new CompoundTag();
+                ValueOutput entry = list.addChild();
                 entry.putByte(SLOT_TAG, (byte) i);
-                entry.put(ITEM_TAG, items[i].saveOptional(registries));
-                list.add(entry);
+                entry.store(ITEM_TAG, ItemStack.OPTIONAL_CODEC, items[i]);
             }
         }
-        tag.put(ITEMS_TAG, list);
-        tag.putByteArray(ROTATIONS_TAG, rotations.clone());
+        java.util.List<Byte> rot = new java.util.ArrayList<>();
+        for (byte b : rotations) rot.add(b);
+        tag.store(ROTATIONS_TAG, Codec.BYTE.listOf(), rot);
     }
 
     @Override
     public CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider registries) {
-        CompoundTag tag = super.getUpdateTag(registries);
-        saveAdditional(tag, registries);
+        CompoundTag tag = this.saveWithoutMetadata(registries);
         // 网络更新不能按结构镜像解释，客户端可能尚未收到对应的方块状态。
         tag.remove(SLOT_SHAPE_TAG);
         return tag;
@@ -323,5 +320,19 @@ public class GunPegboardBlockEntity extends BlockEntity implements GunDisplayBlo
 
     public AABB getDisplayRenderBoundingBox() {
         return new AABB(net.minecraft.world.phys.Vec3.atLowerCornerOf(worldPosition.offset(-2, -2, -2)), net.minecraft.world.phys.Vec3.atLowerCornerOf(worldPosition.offset(3, 3, 3)));
+    }
+
+    @Override
+    public void preRemoveSideEffects(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+        this.dropAllItems();
+        super.preRemoveSideEffects(pos, state);
+    }
+
+    @Override
+    protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        if (color >= 0 && !inheritedColor) {
+            components.set(net.minecraft.core.component.DataComponents.DYED_COLOR, new net.minecraft.world.item.component.DyedItemColor(color));
+        }
     }
 }

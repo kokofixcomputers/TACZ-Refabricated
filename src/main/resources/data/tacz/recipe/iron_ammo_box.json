@@ -4,7 +4,9 @@
     "id": "tacz:ammo_box",
     "count": 1,
     "components": {
-      "minecraft:custom_data": "{Level:0}"
+      "minecraft:custom_data": {
+        "Level": 0
+      }
     }
   },
   "pattern": [
@@ -13,11 +15,7 @@
     "PPP"
   ],
   "key": {
-    "I": {
-      "tag": "c:ingots/iron"
-    },
-    "P": {
-      "tag": "minecraft:planks"
-    }
+    "I": "#c:ingots/iron",
+    "P": "#minecraft:planks"
   }
 }

@@ -3,16 +3,15 @@ package com.tacz.guns.init;
 import cn.sh1rocu.tacz.api.event.AddPackFindersEvent;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.advancement.GunRefitTrigger;
-import com.tacz.guns.compat.simulated.SimulatedCompat;
 import com.tacz.guns.advancement.TargetHitTrigger;
 import com.tacz.guns.entity.sync.ModSyncedEntityData;
 import com.tacz.guns.resource.GunPackLoader;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.advancements.CriterionTrigger;
+import net.minecraft.advancements.triggers.CriterionTrigger;
 import net.minecraft.core.Registry;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public final class CommonRegistry {
     private static boolean LOAD_COMPLETE = false;
@@ -21,10 +20,8 @@ public final class CommonRegistry {
         AddPackFindersEvent.CALLBACK.register(CommonRegistry::onAddPackFinders);
         ModSyncedEntityData.init();
         registerCriteria();
-        CauldronInteraction.WATER.map().put(ModItems.GUN_PEGBOARD, CauldronInteraction.DYED_ITEM);
-        CauldronInteraction.WATER.map().put(ModItems.GLOW_GUN_PEGBOARD, CauldronInteraction.DYED_ITEM);
         if (FabricLoader.getInstance().isModLoaded("simulated")) {
-            SimulatedCompat.registerAssemblyChecks();
+            // STAGE1: SimulatedCompat.registerAssemblyChecks();
         }
     }
 
@@ -34,7 +31,7 @@ public final class CommonRegistry {
     }
 
     private static void register(String name, CriterionTrigger<?> trigger) {
-        Registry.register(BuiltInRegistries.TRIGGER_TYPES, ResourceLocation.fromNamespaceAndPath(GunMod.MOD_ID, name), trigger);
+        Registry.register(BuiltInRegistries.TRIGGER_TYPES, Identifier.fromNamespaceAndPath(GunMod.MOD_ID, name), trigger);
     }
 
     public static void onLoadComplete() {

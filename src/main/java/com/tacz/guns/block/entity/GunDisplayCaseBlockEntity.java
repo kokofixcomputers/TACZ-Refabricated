@@ -6,6 +6,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import com.mojang.serialization.Codec;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.Packet;
@@ -22,7 +25,7 @@ import net.minecraft.world.phys.AABB;
 public class GunDisplayCaseBlockEntity extends BlockEntity implements GunDisplayBlockEntity, Clearable {
     public static final int GRID_SIZE = 4;
     public static final int SLOT_COUNT = GRID_SIZE * GRID_SIZE;
-    public static final BlockEntityType<GunDisplayCaseBlockEntity> TYPE = BlockEntityType.Builder.of(GunDisplayCaseBlockEntity::new, ModBlocks.GUN_DISPLAY_CASE).build(null);
+    public static final BlockEntityType<GunDisplayCaseBlockEntity> TYPE = new BlockEntityType<>(GunDisplayCaseBlockEntity::new, java.util.Set.of(ModBlocks.GUN_DISPLAY_CASE));
     private static final String ITEMS_TAG = "Items";
     private static final String SLOT_TAG = "Slot";
     private static final String ITEM_TAG = "Item";
@@ -164,28 +167,23 @@ public class GunDisplayCaseBlockEntity extends BlockEntity implements GunDisplay
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    protected void loadAdditional(ValueInput tag) {
+        super.loadAdditional(tag);
         ItemStack[] previousItems = items.clone();
         byte[] previousRotations = rotations.clone();
         for (int i = 0; i < items.length; i++) {
             items[i] = ItemStack.EMPTY;
             rotations[i] = 0;
         }
-        if (tag.contains(ITEMS_TAG, Tag.TAG_LIST)) {
-            ListTag list = tag.getList(ITEMS_TAG, Tag.TAG_COMPOUND);
-            for (int i = 0; i < list.size(); i++) {
-                CompoundTag entry = list.getCompound(i);
-                int slot = entry.getByte(SLOT_TAG) & 255;
-                if (isValidSlot(slot) && entry.contains(ITEM_TAG, Tag.TAG_COMPOUND)) {
-                    items[slot] = ItemStack.parseOptional(registries, entry.getCompound(ITEM_TAG));
-                }
+        tag.childrenListOrEmpty(ITEMS_TAG).stream().forEach(entry -> {
+            int slot = entry.getByteOr(SLOT_TAG, (byte) 0) & 255;
+            if (isValidSlot(slot)) {
+                entry.read(ITEM_TAG, ItemStack.OPTIONAL_CODEC).ifPresent(stack -> items[slot] = stack);
             }
-        }
-        if (tag.contains(ROTATIONS_TAG, Tag.TAG_BYTE_ARRAY)) {
-            byte[] saved = tag.getByteArray(ROTATIONS_TAG);
-            System.arraycopy(saved, 0, rotations, 0, Math.min(saved.length, rotations.length));
-        }
+        });
+        tag.read(ROTATIONS_TAG, Codec.BYTE.listOf()).ifPresent(saved -> {
+            for (int i = 0; i < Math.min(saved.size(), rotations.length); i++) rotations[i] = saved.get(i);
+        });
         for (int i = 0; i < displaySlots.length; i++) {
             DisplayGunSlot handle = displaySlots[i];
             if (handle == null) continue;
@@ -195,26 +193,19 @@ public class GunDisplayCaseBlockEntity extends BlockEntity implements GunDisplay
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        ListTag list = new ListTag();
+    protected void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
+        ValueOutput.ValueOutputList list = tag.childrenList(ITEMS_TAG);
         for (int i = 0; i < items.length; i++) {
             if (!items[i].isEmpty()) {
-                CompoundTag entry = new CompoundTag();
+                ValueOutput entry = list.addChild();
                 entry.putByte(SLOT_TAG, (byte) i);
-                entry.put(ITEM_TAG, items[i].saveOptional(registries));
-                list.add(entry);
+                entry.store(ITEM_TAG, ItemStack.OPTIONAL_CODEC, items[i]);
             }
         }
-        tag.put(ITEMS_TAG, list);
-        tag.putByteArray(ROTATIONS_TAG, rotations.clone());
-    }
-
-    @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        CompoundTag tag = super.getUpdateTag(registries);
-        saveAdditional(tag, registries);
-        return tag;
+        java.util.List<Byte> rot = new java.util.ArrayList<>();
+        for (byte b : rotations) rot.add(b);
+        tag.store(ROTATIONS_TAG, Codec.BYTE.listOf(), rot);
     }
 
     @Override
@@ -224,5 +215,11 @@ public class GunDisplayCaseBlockEntity extends BlockEntity implements GunDisplay
 
     public AABB getDisplayRenderBoundingBox() {
         return new AABB(net.minecraft.world.phys.Vec3.atLowerCornerOf(worldPosition.offset(-2, -2, -2)), net.minecraft.world.phys.Vec3.atLowerCornerOf(worldPosition.offset(3, 3, 3)));
+    }
+
+    @Override
+    public void preRemoveSideEffects(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+        this.dropAllItems();
+        super.preRemoveSideEffects(pos, state);
     }
 }

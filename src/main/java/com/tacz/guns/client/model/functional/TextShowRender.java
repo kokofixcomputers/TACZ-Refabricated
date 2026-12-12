@@ -11,8 +11,8 @@ import com.tacz.guns.client.resource.pojo.display.gun.TextShow;
 import com.tacz.guns.util.RenderHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.util.LightCoordsUtil;
+import com.github.mcmodderanchor.simplebedrockmodel.v1.client.render.SbmBufferSource;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.apache.commons.lang3.StringUtils;
@@ -36,7 +36,7 @@ public class TextShowRender implements IFunctionalRenderer {
     }
 
     @Override
-    public void render(PoseStack poseStack, VertexConsumer vertexBuffer, ItemDisplayContext transformType, int light, int overlay, MultiBufferSource bufferSource) {
+    public void render(PoseStack poseStack, VertexConsumer vertexBuffer, ItemDisplayContext transformType, int light, int overlay, SbmBufferSource bufferSource) {
         if (!transformType.firstPerson()) {
             return;
         }
@@ -50,7 +50,7 @@ public class TextShowRender implements IFunctionalRenderer {
         if (StringUtils.isBlank(text)) {
             return;
         }
-        poseStack.mulPose(Axis.ZP.rotationDegrees(180f));
+        poseStack.rotate(Axis.ZP.rotationDegrees(180f));
         Matrix3f normal = new Matrix3f(poseStack.last().normal());
         Matrix4f pose = new Matrix4f(poseStack.last().pose());
 
@@ -60,7 +60,7 @@ public class TextShowRender implements IFunctionalRenderer {
             boolean shadow = textShow.isShadow();
             int color = textShow.getColorInt();
             float scale = textShow.getScale();
-            int packLight = LightTexture.pack(textShow.getTextLight(), textShow.getTextLight());
+            int packLight = LightCoordsUtil.pack(textShow.getTextLight(), textShow.getTextLight());
             int width = font.width(text);
             int xOffset;
             switch (textShow.getAlign()) {
@@ -73,7 +73,19 @@ public class TextShowRender implements IFunctionalRenderer {
             poseStack2.last().normal().mul(normal);
             poseStack2.last().pose().mul(pose);
             poseStack2.scale(2 / 300f * scale, -2 / 300f * scale, -2 / 300f);
-            font.drawInBatch(text, -xOffset, -font.lineHeight / 2f, color, shadow, poseStack2.last().pose(), bufferSource, Font.DisplayMode.NORMAL, 0, packLight);
+            Font.PreparedText prepared = font.prepareText(text, -xOffset, -font.lineHeight / 2f, color, shadow, 0);
+            Matrix4f textPose = new Matrix4f(poseStack2.last().pose());
+            prepared.visit(new Font.GlyphVisitor() {
+                @Override
+                public void acceptGlyph(net.minecraft.client.gui.font.TextRenderable.Styled glyph) {
+                    glyph.render(textPose, bufferSource.getBuffer(glyph.renderType(Font.DisplayMode.NORMAL)), packLight, false);
+                }
+
+                @Override
+                public void acceptEffect(net.minecraft.client.gui.font.TextRenderable effect) {
+                    effect.render(textPose, bufferSource.getBuffer(effect.renderType(Font.DisplayMode.NORMAL)), packLight, false);
+                }
+            });
             RenderHelper.endBatch(bufferSource);
         });
     }

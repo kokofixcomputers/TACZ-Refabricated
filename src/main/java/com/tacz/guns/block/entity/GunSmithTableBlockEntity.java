@@ -3,7 +3,7 @@ package com.tacz.guns.block.entity;
 import com.tacz.guns.api.DefaultAssets;
 import com.tacz.guns.init.ModBlocks;
 import com.tacz.guns.inventory.GunSmithTableMenu;
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -12,7 +12,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -22,29 +22,27 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
-public class GunSmithTableBlockEntity extends BlockEntity implements ExtendedScreenHandlerFactory<ResourceLocation> {
-    public static final BlockEntityType<GunSmithTableBlockEntity> TYPE = BlockEntityType.Builder.of(GunSmithTableBlockEntity::new,
-            ModBlocks.GUN_SMITH_TABLE,
+public class GunSmithTableBlockEntity extends BlockEntity implements ExtendedMenuProvider<Identifier> {
+    public static final BlockEntityType<GunSmithTableBlockEntity> TYPE = new BlockEntityType<>(GunSmithTableBlockEntity::new, java.util.Set.of(ModBlocks.GUN_SMITH_TABLE,
             ModBlocks.WORKBENCH_111,
             ModBlocks.WORKBENCH_121,
-            ModBlocks.WORKBENCH_211
-    ).build(null);
+            ModBlocks.WORKBENCH_211));
 
     private static final String ID_TAG = "BlockId";
 
     @Nullable
-    private ResourceLocation id = null;
+    private Identifier id = null;
 
     public GunSmithTableBlockEntity(BlockPos pos, BlockState blockState) {
         super(TYPE, pos, blockState);
     }
 
-    public void setId(ResourceLocation id) {
+    public void setId(Identifier id) {
         this.id = id;
     }
 
     @Nullable
-    public ResourceLocation getId() {
+    public Identifier getId() {
         return id;
     }
 
@@ -60,7 +58,7 @@ public class GunSmithTableBlockEntity extends BlockEntity implements ExtendedScr
     }
 
     @Override
-    public ResourceLocation getScreenOpeningData(ServerPlayer serverPlayer) {
+    public Identifier getScreenOpeningData(ServerPlayer serverPlayer) {
         return this.getId() == null ? DefaultAssets.DEFAULT_BLOCK_ID : this.getId();
     }
 
@@ -71,18 +69,18 @@ public class GunSmithTableBlockEntity extends BlockEntity implements ExtendedScr
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        super.loadAdditional(tag, provider);
-        if (tag.contains(ID_TAG, Tag.TAG_STRING)) {
-            this.id = ResourceLocation.tryParse(tag.getString(ID_TAG));
+    protected void loadAdditional(net.minecraft.world.level.storage.ValueInput tag) {
+        super.loadAdditional(tag);
+        if (tag.contains(ID_TAG)) {
+            this.id = Identifier.tryParse(tag.getStringOr(ID_TAG, ""));
         } else {
             this.id = DefaultAssets.DEFAULT_BLOCK_ID;
         }
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        super.saveAdditional(tag, provider);
+    protected void saveAdditional(net.minecraft.world.level.storage.ValueOutput tag) {
+        super.saveAdditional(tag);
         if (id != null) {
             tag.putString(ID_TAG, id.toString());
         }

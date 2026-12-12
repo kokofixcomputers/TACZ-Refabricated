@@ -1,27 +1,34 @@
-#version 150
+#version 330
+#extension GL_ARB_separate_shader_objects : require
 
 uniform sampler2D Sampler0;
 uniform sampler2D Sampler1;
 uniform sampler2D Sampler2;
-uniform vec2 ScreenSize;
-uniform vec2 LensCenter;
-uniform vec2 LensRadius;
-uniform int ContourReady;
-uniform vec4 ContourRect;
-uniform vec2 ContourSize;
-uniform float Distortion;
-uniform float Aberration;
-uniform float EdgeWidth;
-uniform float VignetteStrength;
-uniform float VignetteWidth;
-uniform vec3 LensTint;
-uniform int VisionMode;
-uniform int ThermalReady;
-uniform float VisionGain;
-uniform float VisionNoise;
-uniform float SensorTime;
+uniform sampler2D Sampler3;
 
-out vec4 fragColor;
+layout(std140) uniform ScopeData {
+    vec2 ScreenSize;
+    vec2 LensCenter;
+    vec2 LensRadius;
+    vec2 ContourSize;
+    vec4 ContourRect;
+    vec4 LensTint;
+    vec2 EyeCenter;
+    float EyeRadius;
+    float Distortion;
+    float Aberration;
+    float EdgeWidth;
+    float VignetteStrength;
+    float VignetteWidth;
+    float VisionGain;
+    float VisionNoise;
+    float SensorTime;
+    int ContourReady;
+    int VisionMode;
+    int ThermalReady;
+};
+
+layout(location = 0) out vec4 fragColor;
 
 vec2 clampUv(vec2 uv) {
     vec2 halfTexel = 0.5 / ScreenSize;
@@ -68,6 +75,8 @@ float distanceToEdge(vec2 uv) {
 }
 
 void main() {
+    // Only inside the visible ocular surface and the eye box.
+    if (texelFetch(Sampler3, ivec2(gl_FragCoord.xy), 0).a < 0.1 || distance(gl_FragCoord.xy, EyeCenter) > EyeRadius) discard;
     vec2 uv = gl_FragCoord.xy / ScreenSize;
     vec2 relative = uv - LensCenter;
 
@@ -95,7 +104,7 @@ void main() {
         texture(Sampler0, clampUv(sampleUv)).g,
         texture(Sampler0, clampUv(sampleUv + split)).b
     );
-    vec3 color = scene * LensTint;
+    vec3 color = scene * LensTint.rgb;
     if (VisionMode == 1 || VisionMode == 2) {
         float signal = 1.0 - exp(-pow(max(luminance(scene), 0.0), 0.65) * VisionGain);
         signal = clamp(signal + grain() * VisionNoise, 0.0, 1.0);
@@ -103,7 +112,7 @@ void main() {
         color = phosphor * signal;
     } else if (VisionMode >= 3 && ThermalReady != 0) {
         float detail = clamp(luminance(scene), 0.0, 1.0);
-        float target = texture(Sampler1, clampUv(sampleUv)).r;
+        float target = step(0.1, texture(Sampler1, clampUv(sampleUv)).a);
         float heat = mix(0.06 + detail * 0.24, 0.78 + detail * 0.20, target);
         heat = clamp(heat + grain() * VisionNoise, 0.0, 1.0);
         if (VisionMode == 3) color = vec3(heat);

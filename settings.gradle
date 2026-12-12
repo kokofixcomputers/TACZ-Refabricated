@@ -1,9 +1,11 @@
 pluginManagement {
     repositories {
-        maven {
-            name = 'Fabric'
-            url = 'https://maven.fabricmc.net/'
-        }
+        maven { name = 'Fabric'; url = 'https://maven.fabricmc.net/' }
         gradlePluginPortal()
+    }
+}
+includeBuild('../sbm') {
+    dependencySubstitution {
+        substitute module('cn.sh1rocu:simplebedrockmodel-fabric') using project(':')
     }
 }

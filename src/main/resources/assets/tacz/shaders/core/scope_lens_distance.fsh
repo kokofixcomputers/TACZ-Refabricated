@@ -1,11 +1,15 @@
-#version 150
+#version 330
+#extension GL_ARB_separate_shader_objects : require
 
 uniform sampler2D Sampler0;
-uniform vec2 MapSize;
-uniform vec2 PixelScale;
-uniform int JumpStep;
 
-out vec4 fragColor;
+layout(std140) uniform ScopeData {
+    vec2 MapSize;
+    vec2 PixelScale;
+    int JumpStep;
+};
+
+layout(location = 0) out vec4 fragColor;
 
 void main() {
     ivec2 pixel = ivec2(gl_FragCoord.xy);

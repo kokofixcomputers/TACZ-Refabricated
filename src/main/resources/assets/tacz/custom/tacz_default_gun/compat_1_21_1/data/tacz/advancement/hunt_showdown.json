@@ -23,21 +23,29 @@
       "trigger": "minecraft:player_killed_entity",
       "conditions": {
         "player": {
-          "equipment": {
-            "mainhand": {
-              "items": [
-                "tacz:modern_kinetic_gun"
-              ],
-              "predicates": {
-                "minecraft:custom_data": "{GunId:\"tacz:springfield1873\"}"
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "mainhand": {
+                "items": [
+                  "tacz:modern_kinetic_gun"
+                ],
+                "predicates": {
+                  "minecraft:custom_data": "{GunId:\"tacz:springfield1873\"}"
+                }
               }
             }
           }
         },
         "entity": {
-          "distance": {
-            "absolute": {
-              "min": 75.0
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:distance": {
+              "absolute": {
+                "min": 75.0
+              }
             }
           }
         }

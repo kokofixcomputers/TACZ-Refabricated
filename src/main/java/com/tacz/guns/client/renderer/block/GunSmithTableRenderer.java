@@ -1,5 +1,6 @@
 package com.tacz.guns.client.renderer.block;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.tacz.guns.api.DefaultAssets;
@@ -10,24 +11,25 @@ import com.tacz.guns.block.entity.GunSmithTableBlockEntity;
 import com.tacz.guns.client.model.bedrock.BedrockModel;
 import com.tacz.guns.client.resource.index.ClientBlockIndex;
 import com.tacz.guns.config.client.RenderConfig;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import com.github.mcmodderanchor.simplebedrockmodel.v1.client.render.SbmBufferSource;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.Optional;
 
-public class GunSmithTableRenderer implements BlockEntityRenderer<GunSmithTableBlockEntity> {
+public class GunSmithTableRenderer extends TaczBlockEntityRenderer<GunSmithTableBlockEntity> {
+    private static long diagTime = 0;
     public GunSmithTableRenderer(BlockEntityRendererProvider.Context context) {
     }
 
     public Optional<ClientBlockIndex> getIndex(GunSmithTableBlockEntity blockEntity) {
-        ResourceLocation id = blockEntity.getId();
+        Identifier id = blockEntity.getId();
         if (id == null || id.equals(DefaultAssets.EMPTY_BLOCK_ID)) {
             return Optional.empty();
         }
@@ -36,7 +38,7 @@ public class GunSmithTableRenderer implements BlockEntityRenderer<GunSmithTableB
 
     public static Optional<ClientBlockIndex> getIndex(ItemStack stack) {
         if (stack.getItem() instanceof IBlock iBlock) {
-            ResourceLocation id = iBlock.getBlockId(stack);
+            Identifier id = iBlock.getBlockId(stack);
             if (id.equals(DefaultAssets.EMPTY_BLOCK_ID)) {
                 return Optional.empty();
             }
@@ -46,10 +48,17 @@ public class GunSmithTableRenderer implements BlockEntityRenderer<GunSmithTableB
     }
 
     @Override
-    public void render(GunSmithTableBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn) {
+    public void render(GunSmithTableBlockEntity blockEntity, float partialTick, PoseStack poseStack, SbmBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn) {
+        if (System.currentTimeMillis() - diagTime > 4000) {
+            diagTime = System.currentTimeMillis();
+            var idx = getIndex(blockEntity);
+            com.tacz.guns.GunMod.LOGGER.info("[diag] table BER: id={}, index={}, model={}, texture={}, root={}", blockEntity.getId(), idx.isPresent(),
+                    idx.map(i -> i.getModel() != null).orElse(null), idx.map(ClientBlockIndex::getTexture).orElse(null),
+                    blockEntity.getBlockState().getBlock() instanceof AbstractGunSmithTableBlock b ? b.isRoot(blockEntity.getBlockState()) : null);
+        }
         getIndex(blockEntity).ifPresent(index -> {
             BedrockModel model = index.getModel();
-            ResourceLocation texture = index.getTexture();
+            Identifier texture = index.getTexture();
             if (model == null) {
                 return;
             }
@@ -61,11 +70,11 @@ public class GunSmithTableRenderer implements BlockEntityRenderer<GunSmithTableB
                 Direction facing = blockState.getValue(AbstractGunSmithTableBlock.FACING);
                 poseStack.pushPose();
                 poseStack.translate(0.5, 1.5, 0.5);
-                poseStack.mulPose(Axis.ZN.rotationDegrees(180));
-                poseStack.mulPose(Axis.YN.rotationDegrees(block.parseRotation(facing)));
+                poseStack.rotate(Axis.ZN.rotationDegrees(180));
+                poseStack.rotate(Axis.YN.rotationDegrees(block.parseRotation(facing)));
                 RenderType renderType = RenderConfig.BLOCK_ENTITY_TRANSLUCENT.get() ?
-                        RenderType.entityTranslucent(texture) :
-                        RenderType.entityCutout(texture);
+                        RenderTypes.entityTranslucent(texture) :
+                        RenderTypes.entityCutout(texture);
                 model.render(poseStack, ItemDisplayContext.NONE, renderType, combinedLightIn, combinedOverlayIn);
                 poseStack.popPose();
             }
@@ -73,7 +82,7 @@ public class GunSmithTableRenderer implements BlockEntityRenderer<GunSmithTableB
     }
 
     @Override
-    public boolean shouldRenderOffScreen(GunSmithTableBlockEntity blockEntity) {
+    public boolean shouldRenderOffScreen() {
         return true;
     }
 }

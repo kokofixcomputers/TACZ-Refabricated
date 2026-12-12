@@ -252,7 +252,7 @@ public class AmmoStorageInventory implements IItemHandler {
             if (entry != null) {
                 CompoundTag tag = new CompoundTag();
                 tag.putByte("Slot", (byte) slot);
-                tag.put("Stack", entry.sample.saveOptional(registries));
+                tag.put("Stack", ItemStack.OPTIONAL_CODEC.encodeStart(net.minecraft.resources.RegistryOps.create(net.minecraft.nbt.NbtOps.INSTANCE, registries), entry.sample).getOrThrow());
                 tag.putLong("Count", entry.count);
                 result.add(tag);
             }
@@ -267,15 +267,15 @@ public class AmmoStorageInventory implements IItemHandler {
         Arrays.fill(entries, null);
         BitSet seenSlots = new BitSet(entries.length);
         for (int i = 0; i < list.size(); i++) {
-            CompoundTag tag = list.getCompound(i);
-            int oldSlot = tag.getInt("Slot");
-            if (!tag.contains("Slot", Tag.TAG_ANY_NUMERIC) || oldSlot < 0 || oldSlot >= entries.length
-                    || seenSlots.get(oldSlot) || !tag.contains("Stack", Tag.TAG_COMPOUND)) {
+            CompoundTag tag = list.getCompoundOrEmpty(i);
+            int oldSlot = tag.getIntOr("Slot", 0);
+            if (!tag.contains("Slot") || oldSlot < 0 || oldSlot >= entries.length
+                    || seenSlots.get(oldSlot) || !tag.contains("Stack")) {
                 continue;
             }
             try {
-                ItemStack sample = ItemStack.parseOptional(registries, tag.getCompound("Stack"));
-                long count = tag.getLong("Count");
+                ItemStack sample = ItemStack.OPTIONAL_CODEC.parse(net.minecraft.resources.RegistryOps.create(net.minecraft.nbt.NbtOps.INSTANCE, registries), tag.get("Stack")).result().orElse(ItemStack.EMPTY);
+                long count = tag.getLongOr("Count", 0L);
                 if (sample.isEmpty() || count <= 0 || !validator.test(sample)) {
                     continue;
                 }

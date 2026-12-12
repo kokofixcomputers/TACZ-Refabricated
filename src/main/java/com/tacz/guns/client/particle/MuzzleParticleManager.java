@@ -26,8 +26,8 @@ import com.tacz.guns.util.time.GunTime;
 import it.unimi.dsi.fastutil.Pair;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
@@ -206,15 +206,15 @@ public final class MuzzleParticleManager {
                 || TimelessAPI.getGunDisplay(gunItem).orElse(null) != lightDisplay) {
             return environmentLight;
         }
-        int environmentBlockLight = LightTexture.block(environmentLight);
-        int environmentSkyLight = LightTexture.sky(environmentLight);
+        int environmentBlockLight = LightCoordsUtil.block(environmentLight);
+        int environmentSkyLight = LightCoordsUtil.sky(environmentLight);
         if (environmentBlockLight >= 12) {
             return environmentLight;
         }
         // 暗处最多提高十级，火光提亮上限为十二级；保留更亮的环境光。
         int flashLightLimit = Math.min(12, environmentBlockLight + 10);
         int blockLight = Math.max(environmentBlockLight, Math.min(flashLightLevel, flashLightLimit));
-        return LightTexture.pack(blockLight, environmentSkyLight);
+        return LightCoordsUtil.pack(blockLight, environmentSkyLight);
     }
 
     public static void resetMuzzleLight() {
@@ -302,7 +302,7 @@ public final class MuzzleParticleManager {
         Matrix4f muzzleBone = new Matrix4f(poseStack.last().pose());
         poseStack.popPose();
 
-        Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+        Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
 
         // 4. 为本手所有存活发射器刷新变换。
         for (BoundEmitter be : bound) {
@@ -319,7 +319,7 @@ public final class MuzzleParticleManager {
             // 投递到世界空间的粒子（枪烟等）尺寸按手部 FOV 的观感缩放，与枪体/枪焰保持一致
             emitter.setWorldParticleScale(getWorldParticleScale());
             emitter.setEmitterTransform(new Matrix4f(basePoseInv).mul(muzzleView),
-                    FirstPersonRenderMath.worldParticlePose(RenderSystem.getModelViewMatrix(), muzzleView,
+                    FirstPersonRenderMath.worldParticlePose(com.mojang.blaze3d.systems.RenderSystem.getModelViewStack(), muzzleView,
                             camera.rotation(), getHandToWorldTanRatio()));
         }
 
@@ -367,7 +367,7 @@ public final class MuzzleParticleManager {
      */
     private static void createFlashEmitter(FirstPersonParticleSystem system, InteractionHand hand,
                                            List<BoundEmitter> bound, List<ParticleEmitterInstance> newEmitters,
-                                           ResourceLocation definitionId, float scale, String locator,
+                                           Identifier definitionId, float scale, String locator,
                                            float offsetBb, float speedScale) {
         ParticleEffectDefinition definition = ParticleDefinitionLoader.getInstance().getDefinition(definitionId);
         if (definition == null) {
@@ -392,7 +392,7 @@ public final class MuzzleParticleManager {
      */
     private static void createSmokeEmitter(FirstPersonParticleSystem system, InteractionHand hand,
                                            List<BoundEmitter> bound, List<ParticleEmitterInstance> newEmitters,
-                                           ResourceLocation definitionId, float scale, String locator,
+                                           Identifier definitionId, float scale, String locator,
                                            float offsetBb, float speedScale, float smokeSize,
                                            float smokeParticleCount,
                                            @Nullable SmokeDirection smokeDirection) {
@@ -481,7 +481,7 @@ public final class MuzzleParticleManager {
         if (attachment == null) {
             return MuzzleAttachmentEffect.NONE;
         }
-        ResourceLocation attachmentId = attachment.getAttachmentId(muzzleAttachment);
+        Identifier attachmentId = attachment.getAttachmentId(muzzleAttachment);
         float offsetBb = TimelessAPI.getClientAttachmentIndex(attachmentId)
                 .map(com.tacz.guns.client.resource.index.ClientAttachmentIndex::getMuzzleFlashOffset)
                 .orElse(0.0f);
@@ -522,16 +522,16 @@ public final class MuzzleParticleManager {
      * 一次开火的枪口粒子参数（第一人称/第三人称共用）。
      * id 为 null 表示 display 显式配置为不生成对应效果（闪光/烟雾 × 1p/3p）。
      */
-    public record MuzzleShot(@Nullable ResourceLocation flashId, float flashScale, int flashLightLevel,
-                             @Nullable ResourceLocation smokeId, float smokeScale, float offsetBb,
-                             @Nullable ResourceLocation thirdPersonFlashId,
-                             @Nullable ResourceLocation thirdPersonSmokeId,
+    public record MuzzleShot(@Nullable Identifier flashId, float flashScale, int flashLightLevel,
+                             @Nullable Identifier smokeId, float smokeScale, float offsetBb,
+                             @Nullable Identifier thirdPersonFlashId,
+                             @Nullable Identifier thirdPersonSmokeId,
                              float speedScale, float smokeParticleCount, float smokeSize,
                              @Nullable SmokeDirection smokeDirection) {
     }
 
-    private record PendingShoot(@Nullable ResourceLocation flashId, float flashScale,
-                                @Nullable ResourceLocation smokeId, float smokeScale, float offsetBb,
+    private record PendingShoot(@Nullable Identifier flashId, float flashScale,
+                                @Nullable Identifier smokeId, float smokeScale, float offsetBb,
                                 float speedScale, float smokeParticleCount, float smokeSize,
                                 @Nullable SmokeDirection smokeDirection) {
     }

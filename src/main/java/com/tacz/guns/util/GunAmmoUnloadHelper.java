@@ -12,7 +12,7 @@ import com.tacz.guns.resource.index.CommonAmmoIndex;
 import com.tacz.guns.resource.index.CommonGunIndex;
 import com.tacz.guns.resource.pojo.data.gun.Bolt;
 import com.tacz.guns.resource.pojo.data.gun.FeedType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -41,7 +41,7 @@ public final class GunAmmoUnloadHelper {
                 && !index.getGunData().getReloadData().isInfinite()
                 && index.getGunData().getReloadData().getType() != FeedType.FUEL;
         boolean dummyAmmo = gun.useDummyAmmo(stack);
-        ResourceLocation ammoId = index.getGunData().getAmmoId();
+        Identifier ammoId = index.getGunData().getAmmoId();
         CommonAmmoIndex ammoIndex = TimelessAPI.getCommonAmmoIndex(ammoId).orElse(null);
         // 普通弹药缺少定义时不执行卸弹，避免清空后无法生成返还物品。
         if (returnAmmo && !dummyAmmo && (ammoIndex == null || ammoIndex.getStackSize() <= 0)) {
@@ -72,7 +72,7 @@ public final class GunAmmoUnloadHelper {
             } else {
                 ItemStack overflow = inventory == null ? ammoStack : ItemHandlerHelper.insertItemStacked(inventory, ammoStack, false);
                 if (!overflow.isEmpty()) {
-                    shooter.spawnAtLocation(overflow);
+                    shooter.spawnAtLocation((net.minecraft.server.level.ServerLevel) shooter.level(), overflow);
                 }
             }
             remaining -= count;
@@ -80,7 +80,7 @@ public final class GunAmmoUnloadHelper {
         return unloaded;
     }
 
-    private static int returnToAmmoBoxes(IItemHandler inventory, ResourceLocation ammoId, int stackSize, int amount) {
+    private static int returnToAmmoBoxes(IItemHandler inventory, Identifier ammoId, int stackSize, int amount) {
         int remaining = amount;
         for (int slot = 0; slot < inventory.getSlots() && remaining > 0; slot++) {
             ItemStack boxStack = inventory.getStackInSlot(slot);

@@ -2,8 +2,7 @@ package com.tacz.guns.compat.cloth.widget;
 
 import me.shedaniel.clothconfig2.api.AbstractConfigListEntry;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.Util;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
@@ -15,7 +14,7 @@ import java.util.Optional;
 
 public class OpenGunPackDirEntry extends AbstractConfigListEntry<Boolean> {
     private final Button button = Button.builder(Component.translatable("config.tacz.open_gunpack_folder"), button -> {
-        Util.getPlatform().openUri(FabricLoader.getInstance().getGameDir().resolve("tacz").toUri());
+        com.mojang.blaze3d.Blaze3D.openPath(FabricLoader.getInstance().getGameDir().resolve("tacz"));
         button.setFocused(false);
     }).bounds(0, 0, 150, 20).build();
 
@@ -45,10 +44,10 @@ public class OpenGunPackDirEntry extends AbstractConfigListEntry<Boolean> {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean isHovered, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean isHovered, float delta) {
         button.setX(x + entryWidth - 150);
         button.setY(y);
-        button.render(graphics, mouseX, mouseY, delta);
-        super.render(graphics, index, y, x, entryWidth, entryHeight, mouseX, mouseY, isHovered, delta);
+        button.extractRenderState(graphics, mouseX, mouseY, delta);
+        super.extractRenderState(graphics, index, y, x, entryWidth, entryHeight, mouseX, mouseY, isHovered, delta);
     }
 }

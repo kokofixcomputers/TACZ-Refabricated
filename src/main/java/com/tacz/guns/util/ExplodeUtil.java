@@ -39,16 +39,12 @@ public class ExplodeUtil {
 //        }
         // 执行爆炸逻辑
         explosion.explode();
-        explosion.finalizeExplosion(true);
-        if (mode == Explosion.BlockInteraction.KEEP) {
-            explosion.clearToBlow();
-        }
         // Plot blocks synchronize through block updates. The vanilla packet only encodes byte offsets
         // from the world-space explosion; sending plot positions would wrap onto unrelated world blocks.
         List<BlockPos> packetBlocks = getPacketBlocks(explosion.getToBlow(), worldHitPos);
         // 客户端发包，发送爆炸相关信息
         level.players().stream().filter(player -> Mth.sqrt((float) player.distanceToSqr(worldHitPos)) < AmmoConfig.EXPLOSIVE_AMMO_VISIBLE_DISTANCE.get()).forEach(player -> {
-            ClientboundExplodePacket packet = new ClientboundExplodePacket(worldHitPos.x(), worldHitPos.y(), worldHitPos.z(), radius, packetBlocks, explosion.getHitPlayers().get(player), mode, explosion.getSmallExplosionParticles(), explosion.getLargeExplosionParticles(), explosion.getExplosionSound());
+            ClientboundExplodePacket packet = new ClientboundExplodePacket(worldHitPos, radius, packetBlocks.size(), java.util.Optional.ofNullable(explosion.getHitPlayers().get(player)), net.minecraft.core.particles.ParticleTypes.EXPLOSION, net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE, net.minecraft.util.random.WeightedList.of(), true);
             player.connection.send(packet);
         });
     }

@@ -9,8 +9,7 @@
     "minVersion": "0.5.0"
   },
   "mixins": [
-    "common.AbstractMinecartMixin",
-    "common.ArmorStandMixin",
+    "compat.carryon.ConfigLoaderMixin",
     "common.BlockBehaviourMixin",
     "common.BundlePacketMixin",
     "common.EntityMixin",
@@ -20,19 +19,14 @@
     "common.PersistentEntitySectionManagerMixin",
     "common.PlayerListMixin",
     "common.PlayerMixin",
-    "common.RecipeManagerMixin",
     "common.ReloadableResourcesMixin",
     "common.ServerEntityMixin",
     "common.ServerLevelMixin",
     "common.ServerPacksSourceMixin",
     "common.accessor.BlockableEventLoopAccessor",
-    "common.accessor.ExplosionAccessor",
     "common.itemhandler.AbstractHorseMixin",
     "common.itemhandler.LivingEntityMixin",
-    "common.itemhandler.PlayerMixin",
-    "compat.carryon.ConfigLoaderMixin",
-    "compat.controllable.BindingContextMixin",
-    "compat.tweakeroo.ItemMixin"
+    "common.itemhandler.PlayerMixin"
   ],
   "client": [
     "client.AbstractPlayerMixin",
@@ -40,18 +34,13 @@
     "client.ClientLevelMixin",
     "client.ClientPacketListenerMixin",
     "client.CreateWorldScreenMixin",
-    "client.GuiMixin",
     "client.KeyboardHandlerMixin",
-    "client.LivingEntityRendererMixin",
     "client.MinecraftMixin",
     "client.MouseHandlerMixin",
-    "client.PlayerRendererMixin",
-    "client.RenderTargetMixin",
     "client.SoundEngineMixin",
     "client.TextureAtlasMixin",
     "client.accessor.AbstractContainerScreenAccessor",
     "client.accessor.AbstractSliderButtonAccessor",
-    "client.accessor.GameRendererAccessor",
     "client.accessor.ScreenAccessor"
   ],
   "injectors": {

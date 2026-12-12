@@ -4,7 +4,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * 用来在收物品时，让其保持一段时间渲染的接口
+ * 用来在收物品时，让其保持一段时间渲染的接口。
+ * 26.x: the hand renderer is stateless (state objects are extracted per frame), and the "keep" feature was already
+ * disabled upstream, so this is a plain implementation that reports the main-hand item.
  */
 public interface KeepingItemRenderer {
     /**
@@ -20,12 +22,22 @@ public interface KeepingItemRenderer {
      */
     ItemStack getCurrentItem();
 
-    /**
-     * ItemInHandRenderer 通过 Mixin 的方式实现了此接口。
-     *
-     * @return 返回 ItemInHandRenderer 实例
-     */
+    Impl INSTANCE = new Impl();
+
     static KeepingItemRenderer getRenderer() {
-        return (KeepingItemRenderer) Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer();
+        return INSTANCE;
+    }
+
+    final class Impl implements KeepingItemRenderer {
+        @Override
+        public void keep(ItemStack itemStack, long timeMs) {
+            // upstream: no-op in practice (call sites are commented out)
+        }
+
+        @Override
+        public ItemStack getCurrentItem() {
+            var player = Minecraft.getInstance().player;
+            return player == null ? ItemStack.EMPTY : player.getMainHandItem();
+        }
     }
 }

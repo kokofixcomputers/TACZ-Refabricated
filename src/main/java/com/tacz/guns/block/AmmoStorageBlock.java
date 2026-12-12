@@ -13,13 +13,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -34,7 +34,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -46,11 +46,8 @@ import java.util.Collections;
 import java.util.List;
 
 public class AmmoStorageBlock extends BaseEntityBlock {
-    public static final MapCodec<AmmoStorageBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            Codec.INT.fieldOf("capacityStacks").forGetter((AmmoStorageBlock block) -> block.capacityStacks),
-            propertiesCodec()).apply(instance, AmmoStorageBlock::new));
 
-    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final int IRON_CAPACITY_STACKS = 216;
     public static final int GOLD_CAPACITY_STACKS = 432;
     public static final int DIAMOND_CAPACITY_STACKS = 864;
@@ -62,7 +59,7 @@ public class AmmoStorageBlock extends BaseEntityBlock {
     }
 
     public AmmoStorageBlock(int capacityStacks) {
-        this(capacityStacks, Properties.of().mapColor(MapColor.METAL).sound(SoundType.METAL).strength(2.0F).dynamicShape().pushReaction(PushReaction.DESTROY));
+        this(capacityStacks, com.tacz.guns.init.ModProps.block().mapColor(MapColor.METAL).sound(SoundType.METAL).strength(2.0F).dynamicShape().pushReaction(PushReaction.POPPED));
     }
 
     public AmmoStorageBlock(int capacityStacks, Properties properties) {
@@ -75,10 +72,6 @@ public class AmmoStorageBlock extends BaseEntityBlock {
         return capacityStacks;
     }
 
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
-    }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
@@ -103,15 +96,8 @@ public class AmmoStorageBlock extends BaseEntityBlock {
     }
 
     @Override
-    public ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        InteractionResult result = interact(state, level, pos, player, hand, hit);
-        return switch (result) {
-            case SUCCESS, SUCCESS_NO_ITEM_USED -> ItemInteractionResult.SUCCESS;
-            case CONSUME -> ItemInteractionResult.CONSUME;
-            case CONSUME_PARTIAL -> ItemInteractionResult.CONSUME_PARTIAL;
-            case FAIL -> ItemInteractionResult.FAIL;
-            default -> ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        };
+    public InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        return interact(state, level, pos, player, hand, hit);
     }
 
     @Override
@@ -144,9 +130,9 @@ public class AmmoStorageBlock extends BaseEntityBlock {
     }
 
     private InteractionResult fillAmmoBox(AmmoStorageBlockEntity storage, ItemStack boxStack, IAmmoBox ammoBox, Player player) {
-        ResourceLocation ammoId = ammoBox.getAmmoId(boxStack);
+        Identifier ammoId = ammoBox.getAmmoId(boxStack);
         if (ammoId.equals(DefaultAssets.EMPTY_AMMO_ID)) {
-            player.displayClientMessage(Component.translatable("message.tacz.ammo_storage.ammo_box_empty"), true);
+            player.sendOverlayMessage(Component.translatable("message.tacz.ammo_storage.ammo_box_empty"));
             return InteractionResult.CONSUME;
         }
         int current = ammoBox.getAmmoCount(boxStack);
@@ -158,27 +144,15 @@ public class AmmoStorageBlock extends BaseEntityBlock {
         }
         ItemStack extracted = storage.extractAmmo(ammoId, need, false);
         if (extracted.isEmpty()) {
-            player.displayClientMessage(Component.translatable("message.tacz.ammo_storage.no_ammo_box_stock"), true);
+            player.sendOverlayMessage(Component.translatable("message.tacz.ammo_storage.no_ammo_box_stock"));
             return InteractionResult.CONSUME;
         }
         ammoBox.setAmmoCount(boxStack, current + extracted.getCount());
-        player.displayClientMessage(Component.translatable("message.tacz.ammo_storage.picked", extracted.getHoverName(), extracted.getCount()), true);
+        player.sendOverlayMessage(Component.translatable("message.tacz.ammo_storage.picked", extracted.getHoverName(), extracted.getCount()));
         player.level().playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.PLAYERS, 0.8F, 1.0F);
         return InteractionResult.CONSUME;
     }
 
-    @Override
-    public List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
-        BlockEntity blockEntity = builder.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
-        ItemStack stack = new ItemStack(state.getBlock());
-        if (blockEntity instanceof AmmoStorageBlockEntity storage) {
-            CompoundTag tag = storage.saveWithoutMetadata(builder.getLevel().registryAccess());
-            if (!tag.isEmpty()) {
-                BlockItem.setBlockEntityData(stack, ModBlocks.AMMO_STORAGE_BE, tag);
-            }
-        }
-        return Collections.singletonList(stack);
-    }
 
     @Override
     public boolean hasAnalogOutputSignal(BlockState state) {
@@ -186,7 +160,7 @@ public class AmmoStorageBlock extends BaseEntityBlock {
     }
 
     @Override
-    public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+    public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, net.minecraft.core.Direction direction) {
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof AmmoStorageBlockEntity storage) {
             return storage.getComparatorSignal();

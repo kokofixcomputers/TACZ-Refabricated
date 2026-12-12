@@ -5,7 +5,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
@@ -14,7 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 public record ClientMessageAmmoStorageClick(int containerId, int entryId,
                                             AmmoStorageMenu.Action action) implements CustomPacketPayload {
     public static final CustomPacketPayload.Type<ClientMessageAmmoStorageClick> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("tacz", "client_message_ammo_storage_click"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("tacz", "client_message_ammo_storage_click"));
     public static final StreamCodec<RegistryFriendlyByteBuf, ClientMessageAmmoStorageClick> STREAM_CODEC =
             StreamCodec.of((buf, message) -> encode(message, buf), ClientMessageAmmoStorageClick::decode);
 

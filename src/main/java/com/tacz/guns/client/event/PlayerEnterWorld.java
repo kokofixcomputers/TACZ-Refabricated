@@ -78,8 +78,8 @@ public class PlayerEnterWorld {
             Component component = Component.translatable("message.tacz.convert_from_legacy")
                     .append(Component.translatable("message.tacz.convert_from_legacy.button")
                             .withStyle(Style.EMPTY.withColor(ChatFormatting.GREEN)
-                                    .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/tacz convert"))
-                                    .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("message.tacz.convert_from_legacy.hover"))
+                                    .withClickEvent(new ClickEvent.RunCommand("/tacz convert"))
+                                    .withHoverEvent(new HoverEvent.ShowText(Component.translatable("message.tacz.convert_from_legacy.hover"))
                                     )));
             event.getEntity().sendSystemMessage(pre(component));
             event.getEntity().sendSystemMessage(pre(Component.translatable("message.tacz.convert_from_legacy.hint")));
@@ -89,8 +89,8 @@ public class PlayerEnterWorld {
 
     private static Component suggestCommand(String command) {
         return Component.literal(command).withStyle(style -> style.withColor(ChatFormatting.AQUA).withUnderlined(true)
-                .withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, command))
-                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
+                .withClickEvent(new net.minecraft.network.chat.ClickEvent.SuggestCommand(command))
+                .withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(
                         Component.translatable("message.tacz.pack_compatibility.command.hover"))));
     }
 

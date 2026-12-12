@@ -5,62 +5,65 @@ import com.tacz.guns.api.client.event.RenderItemInHandBobEvent;
 import com.tacz.guns.api.client.event.RenderLevelBobEvent;
 import com.tacz.guns.api.item.gun.AbstractGunItem;
 import com.tacz.guns.client.renderer.other.GunHurtBobTweak;
-import com.tacz.guns.client.renderer.scope.ScopeLensRenderer;
 import com.tacz.guns.config.client.RenderConfig;
-import net.minecraft.client.Camera;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.util.Mth;
-import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
+    /** True while the first-person hand is being drawn (renderItemInHand), false while the level projection is built. */
     @Unique
-    private boolean tacz$useFovSetting;
+    private boolean tacz$inHandRender;
 
-    @Inject(method = "renderLevel", at = @At("HEAD"))
-    private void tacz$beginScopeFrame(DeltaTracker deltaTracker, CallbackInfo ci) {
-        ScopeLensRenderer.beginFrame();
+    @Inject(method = "renderItemInHand", at = @At("HEAD"))
+    private void tacz$beginHand(CallbackInfo ci) {
+        this.tacz$inHandRender = true;
     }
 
-    // After AFTER_LEVEL and Oculus' composite, before hand depth is cleared and colour space converted.
-    @Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/profiling/ProfilerFiller;popPush(Ljava/lang/String;)V", ordinal = 1))
-    private void tacz$drawShaderScopeLenses(DeltaTracker deltaTracker, CallbackInfo ci) {
-        ScopeLensRenderer.render();
+    @Inject(method = "renderItemInHand", at = @At("RETURN"))
+    private void tacz$endHand(CallbackInfo ci) {
+        this.tacz$inHandRender = false;
     }
 
-    // AR flushes hands in an AFTER callback on renderHandsWithItems, which also captures lenses.
-    // Use a later vanilla call so that flush always finishes first, with screen overlays still on top.
-    @Inject(method = "renderItemInHand", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;renderScreenEffect(Lnet/minecraft/client/Minecraft;Lcom/mojang/blaze3d/vertex/PoseStack;)V"))
-    private void tacz$drawVanillaScopeLenses(Camera camera, float partialTick, Matrix4f projectionMatrix, CallbackInfo ci) {
-        ScopeLensRenderer.render();
+    @Inject(method = "renderItemInHand", at = @At("HEAD"))
+    private void tacz$beginLens(CallbackInfo ci) {
+        com.tacz.guns.client.renderer.scope.ScopeLensRenderer.beginFrame();
     }
 
-    @Shadow
-    public abstract Minecraft getMinecraft();
+    /** The hand is drawn and the view rotation is still on the model-view stack. */
+    @Inject(method = "renderItemInHand", at = @At(value = "INVOKE", target = "Lorg/joml/Matrix4fStack;popMatrix()Lorg/joml/Matrix4fStack;"))
+    private void tacz$drawLens(CameraRenderState cameraState, net.minecraft.client.renderer.state.level.PlayerRenderState playerState,
+                               com.mojang.renderpearl.api.textures.GpuTextureView depthTextureView, CallbackInfo ci) {
+        com.tacz.guns.client.renderer.scope.ScopeLensRenderer.render(depthTextureView);
+    }
+
+    @Inject(method = "render3dHud", at = @At("HEAD"))
+    private void tacz$thermalMask(CallbackInfo ci) {
+        com.tacz.guns.client.renderer.scope.ScopeThermalRenderer.renderMask();
+    }
 
     @Inject(method = "bobHurt", at = @At("HEAD"), cancellable = true)
-    public void onBobHurt(PoseStack pMatrixStack, float pPartialTicks, CallbackInfo ci) {
+    private void onBobHurt(CameraRenderState cameraState, PoseStack pMatrixStack, CallbackInfo ci) {
+        Minecraft mc = Minecraft.getInstance();
         // 取消受伤导致的视角摇晃
-        if (this.getMinecraft().getCameraEntity() instanceof LocalPlayer player && !player.isDeadOrDying()) {
-            if (GunHurtBobTweak.onHurtBobTweak(player, pMatrixStack, pPartialTicks)) {
+        if (mc.getCameraEntity() instanceof LocalPlayer player && !player.isDeadOrDying()) {
+            if (GunHurtBobTweak.onHurtBobTweak(player, pMatrixStack, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false))) {
                 ci.cancel();
                 return;
             }
         }
         // 触发其他事件
         boolean cancel;
-        if (!tacz$useFovSetting) {
+        if (this.tacz$inHandRender) {
             var event = new RenderItemInHandBobEvent.BobHurt();
             RenderItemInHandBobEvent.HURT.invoker().post(event);
             cancel = event.isCanceled();
@@ -75,9 +78,9 @@ public abstract class GameRendererMixin {
     }
 
     // 第三个旋转是受伤倾斜；保持死亡旋转及受击方向的前后旋转不变。
-    @ModifyArg(method = "bobHurt", at = @At(value = "INVOKE", target = "Lcom/mojang/math/Axis;rotationDegrees(F)Lorg/joml/Quaternionf;", ordinal = 2), index = 0)
+    @ModifyArg(method = "bobHurt", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;rotateDegrees(Lcom/mojang/math/Axis;F)V", ordinal = 2), index = 1)
     private float tacz$scaleHeldGunHurtTilt(float angle) {
-        Minecraft minecraft = this.getMinecraft();
+        Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.options.getCameraType().isFirstPerson()
                 && minecraft.getCameraEntity() instanceof LocalPlayer player
                 && !player.isDeadOrDying()
@@ -91,9 +94,9 @@ public abstract class GameRendererMixin {
     }
 
     @Inject(method = "bobView", at = @At("HEAD"), cancellable = true)
-    public void onBobView(PoseStack pMatrixStack, float pPartialTicks, CallbackInfo ci) {
+    private void onBobView(CameraRenderState cameraState, PoseStack pMatrixStack, CallbackInfo ci) {
         boolean cancel;
-        if (!tacz$useFovSetting) {
+        if (this.tacz$inHandRender) {
             var event = new RenderItemInHandBobEvent.BobView();
             RenderItemInHandBobEvent.VIEW.invoker().post(event);
             cancel = event.isCanceled();
@@ -105,15 +108,5 @@ public abstract class GameRendererMixin {
         if (cancel) {
             ci.cancel();
         }
-    }
-
-    /**
-     * 是一个 hack 实现。因为 getFov 这个方法只有在构建 投影矩阵 的时候调用。
-     * 因此可以根据 getFov 中的 pUseFovSetting 来判断当前准备渲染 Level 还是渲染 HandWithItem 。
-     * 至于为什么不直接对 renderItemInHand 这个方法 mixin ，是因为安装了 Optifine 之后，这个方法的内容被大幅度修改了。
-     */
-    @Inject(method = "getFov", at = @At("HEAD"))
-    public void switchRenderType(Camera pActiveRenderInfo, float pPartialTicks, boolean pUseFOVSetting, CallbackInfoReturnable<Double> cir) {
-        this.tacz$useFovSetting = pUseFOVSetting;
     }
 }

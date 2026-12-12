@@ -22,7 +22,7 @@ import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.registration.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
@@ -36,9 +36,9 @@ import java.util.stream.Collectors;
 
 @JeiPlugin
 public class GunModPlugin implements IModPlugin {
-    private static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(GunMod.MOD_ID, "jei");
+    private static final Identifier UID = Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "jei");
 
-    private Map<ResourceLocation, RecipeType<RecipeHolder<GunSmithTableRecipe>>> recipeTypeMap = new HashMap<>();
+    private Map<Identifier, RecipeType<RecipeHolder<GunSmithTableRecipe>>> recipeTypeMap = new HashMap<>();
 
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
@@ -47,7 +47,7 @@ public class GunModPlugin implements IModPlugin {
         for (var entry : map) {
             BlockItem item = entry.getValue().getBlock();
             ItemStack icon = BlockItemBuilder.create(item).setId(entry.getKey()).build();
-            RecipeType<RecipeHolder<GunSmithTableRecipe>> type = RecipeType.createRecipeHolderType(ResourceLocation.fromNamespaceAndPath(GunMod.MOD_ID, "gun_smith_table/" + entry.getKey().toString().replace(':', '_')));
+            RecipeType<RecipeHolder<GunSmithTableRecipe>> type = RecipeType.createRecipeHolderType(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "gun_smith_table/" + entry.getKey().toString().replace(':', '_')));
             registration.addRecipeCategories(new GunSmithTableCategory(registration.getJeiHelpers().getGuiHelper(), icon, type, Component.translatable(entry.getValue().getPojo().getName())));
             recipeTypeMap.put(entry.getKey(), type);
         }
@@ -60,13 +60,15 @@ public class GunModPlugin implements IModPlugin {
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
         if (Minecraft.getInstance().level == null) return;
-        RecipeManager recipeManager = Minecraft.getInstance().level.getRecipeManager();
-        List<RecipeHolder<GunSmithTableRecipe>> recipes = recipeManager.getAllRecipesFor(ModRecipe.GUN_SMITH_TABLE_CRAFTING);
+        // 26.x clients do not receive recipes; smith recipes come from the server-synced SmithRecipeCache
+        List<RecipeHolder<GunSmithTableRecipe>> recipes = com.tacz.guns.crafting.SmithRecipeCache.all().entrySet().stream()
+                .map(e -> new RecipeHolder<>(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, e.getKey()), e.getValue()))
+                .collect(Collectors.toList());
 
         long workbenchStart = System.nanoTime();
         for (var entry : recipeTypeMap.entrySet()) {
             TimelessAPI.getCommonBlockIndex(entry.getKey()).ifPresent(blockIndex -> {
-                List<RecipeHolder<GunSmithTableRecipe>> recipeList = blockIndex.getFilter().filter(recipes, RecipeHolder::id).stream().collect(Collectors.toList());
+                List<RecipeHolder<GunSmithTableRecipe>> recipeList = blockIndex.getFilter().filter(recipes, h -> h.id().identifier()).stream().collect(Collectors.toList());
                 recipeList.removeIf(recipe -> {
                     return blockIndex.getData().getTabs().stream().noneMatch(tab -> Objects.equals(tab.id(), recipe.value().getResult().getGroup()));
                 });
@@ -74,10 +76,9 @@ public class GunModPlugin implements IModPlugin {
             });
         }
 
-        List<RecipeHolder<CraftingRecipe>> ammoStorageUpgradeRecipes = recipeManager.getAllRecipesFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING).stream()
-                .filter(recipe -> recipe.value() instanceof AmmoStorageUpgradeRecipe)
-                .map(JREIConstants::expandToShapedRecipe)
-                .toList();
+        List<RecipeHolder<CraftingRecipe>> ammoStorageUpgradeRecipes = List.of(
+                JREIConstants.expandToShapedRecipe(net.minecraft.resources.Identifier.fromNamespaceAndPath("tacz", "ammo_storage_upgrade_gold"), new AmmoStorageUpgradeRecipe(net.minecraft.world.item.crafting.CraftingBookCategory.MISC, false)),
+                JREIConstants.expandToShapedRecipe(net.minecraft.resources.Identifier.fromNamespaceAndPath("tacz", "ammo_storage_upgrade_diamond"), new AmmoStorageUpgradeRecipe(net.minecraft.world.item.crafting.CraftingBookCategory.MISC, true)));
         registration.addRecipes(RecipeTypes.CRAFTING, ammoStorageUpgradeRecipes);
         long workbenchNanos = System.nanoTime() - workbenchStart;
 
@@ -142,7 +143,7 @@ public class GunModPlugin implements IModPlugin {
     }
 
     @Override
-    public ResourceLocation getPluginUid() {
+    public Identifier getPluginUid() {
         return UID;
     }
 }

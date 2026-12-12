@@ -5,16 +5,16 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import com.github.mcmodderanchor.simplebedrockmodel.v1.client.render.SbmBufferSource;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.world.entity.player.Player;
 
 @Environment(EnvType.CLIENT)
 public class RenderPlayerEvent extends PlayerEvent {
-    private final PlayerRenderer renderer;
+    private final AvatarRenderer<?> renderer;
     private final float partialTick;
     private final PoseStack poseStack;
-    private final MultiBufferSource multiBufferSource;
+    private final SbmBufferSource multiBufferSource;
     private final int packedLight;
 
     public static final Event<PreCallback> PRE = EventFactory.createArrayBacked(PreCallback.class, callbacks -> event -> {
@@ -37,7 +37,7 @@ public class RenderPlayerEvent extends PlayerEvent {
         void post(Post event);
     }
 
-    protected RenderPlayerEvent(Player player, PlayerRenderer renderer, float partialTick, PoseStack poseStack, MultiBufferSource multiBufferSource, int packedLight) {
+    protected RenderPlayerEvent(Player player, AvatarRenderer<?> renderer, float partialTick, PoseStack poseStack, SbmBufferSource multiBufferSource, int packedLight) {
         super(player);
         this.renderer = renderer;
         this.partialTick = partialTick;
@@ -46,7 +46,7 @@ public class RenderPlayerEvent extends PlayerEvent {
         this.packedLight = packedLight;
     }
 
-    public PlayerRenderer getRenderer() {
+    public AvatarRenderer<?> getRenderer() {
         return renderer;
     }
 
@@ -58,7 +58,7 @@ public class RenderPlayerEvent extends PlayerEvent {
         return poseStack;
     }
 
-    public MultiBufferSource getMultiBufferSource() {
+    public SbmBufferSource getMultiBufferSource() {
         return multiBufferSource;
     }
 
@@ -67,13 +67,13 @@ public class RenderPlayerEvent extends PlayerEvent {
     }
 
     public static class Pre extends RenderPlayerEvent implements ICancellableEvent {
-        public Pre(Player player, PlayerRenderer renderer, float partialTick, PoseStack poseStack, MultiBufferSource multiBufferSource, int packedLight) {
+        public Pre(Player player, AvatarRenderer<?> renderer, float partialTick, PoseStack poseStack, SbmBufferSource multiBufferSource, int packedLight) {
             super(player, renderer, partialTick, poseStack, multiBufferSource, packedLight);
         }
     }
 
     public static class Post extends RenderPlayerEvent {
-        public Post(Player player, PlayerRenderer renderer, float partialTick, PoseStack poseStack, MultiBufferSource multiBufferSource, int packedLight) {
+        public Post(Player player, AvatarRenderer<?> renderer, float partialTick, PoseStack poseStack, SbmBufferSource multiBufferSource, int packedLight) {
             super(player, renderer, partialTick, poseStack, multiBufferSource, packedLight);
         }
     }

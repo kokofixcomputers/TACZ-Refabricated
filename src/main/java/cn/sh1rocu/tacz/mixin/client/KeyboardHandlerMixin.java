@@ -17,9 +17,9 @@ public class KeyboardHandlerMixin {
     private Minecraft minecraft;
 
     @Inject(method = "keyPress", at = @At("TAIL"))
-    private void tacz$onKey(long window, int key, int scancode, int action, int modifiers, CallbackInfo ci) {
-        if (window == this.minecraft.getWindow().getWindow()) {
-            InputEvent.Key.EVENT.invoker().onKey(new InputEvent.Key(key, scancode, action, modifiers));
+    private void tacz$onKey(long window, int action, net.minecraft.client.input.KeyEvent event, CallbackInfo ci) {
+        if (window == this.minecraft.getWindow().handle()) {
+            InputEvent.Key.EVENT.invoker().onKey(new InputEvent.Key(event.key(), event.keycode(), action, event.modifiers()));
         }
     }
 }

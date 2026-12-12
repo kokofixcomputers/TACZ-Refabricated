@@ -19,12 +19,37 @@ import net.minecraft.world.entity.Entity;
 
 public class NetworkHandler {
     private static <T extends CustomPacketPayload> void registerC2SPacket(CustomPacketPayload.Type<T> type, StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec, ServerPlayNetworking.PlayPayloadHandler<T> handler) {
-        PayloadTypeRegistry.playC2S().register(type, streamCodec);
+        PayloadTypeRegistry.serverboundPlay().register(type, streamCodec);
         ServerPlayNetworking.registerGlobalReceiver(type, handler);
     }
 
     private static <T extends CustomPacketPayload> void registerS2CPacket(CustomPacketPayload.Type<T> type, StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec) {
-        PayloadTypeRegistry.playS2C().register(type, streamCodec);
+        // Diagnostic wrapper: a mismatching server (wrong ItemStack/registry ids) otherwise only shows "Failed to decode packet".
+        StreamCodec<RegistryFriendlyByteBuf, T> logged = new StreamCodec<>() {
+            @Override
+            public T decode(RegistryFriendlyByteBuf buf) {
+                int start = buf.readerIndex();
+                try {
+                    return streamCodec.decode(buf);
+                } catch (RuntimeException e) {
+                    int end = buf.writerIndex();
+                    int len = Math.min(end - start, 256);
+                    StringBuilder hex = new StringBuilder();
+                    for (int i = 0; i < len; i++) {
+                        hex.append(String.format("%02x", buf.getByte(start + i)));
+                    }
+                    com.tacz.guns.GunMod.LOGGER.error("Failed to decode {} at offset {} of {} bytes; first {} bytes: {}",
+                            type.id(), buf.readerIndex() - start, end - start, len, hex, e);
+                    throw e;
+                }
+            }
+
+            @Override
+            public void encode(RegistryFriendlyByteBuf buf, T value) {
+                streamCodec.encode(buf, value);
+            }
+        };
+        PayloadTypeRegistry.clientboundPlay().register(type, logged);
     }
 
     @Environment(EnvType.CLIENT)
@@ -35,6 +60,7 @@ public class NetworkHandler {
         ClientPlayNetworking.registerGlobalReceiver(ServerMessageSound.TYPE, ServerMessageSound::handle);
         ClientPlayNetworking.registerGlobalReceiver(ServerMessageBulletHitBlock.TYPE, ServerMessageBulletHitBlock::handle);
         ClientPlayNetworking.registerGlobalReceiver(ServerMessageCraft.TYPE, ServerMessageCraft::handle);
+        ClientPlayNetworking.registerGlobalReceiver(ServerMessageSyncSmithRecipes.TYPE, ServerMessageSyncSmithRecipes::handle);
         ClientPlayNetworking.registerGlobalReceiver(ServerMessageRefreshRefitScreen.TYPE, ServerMessageRefreshRefitScreen::handle);
         ClientPlayNetworking.registerGlobalReceiver(ServerMessageSwapItem.TYPE, ServerMessageSwapItem::handle);
         ClientPlayNetworking.registerGlobalReceiver(ServerMessageLevelUp.TYPE, ServerMessageLevelUp::handle);
@@ -90,6 +116,7 @@ public class NetworkHandler {
         registerS2CPacket(ServerMessageSound.TYPE, ServerMessageSound.STREAM_CODEC);
         registerS2CPacket(ServerMessageBulletHitBlock.TYPE, ServerMessageBulletHitBlock.STREAM_CODEC);
         registerS2CPacket(ServerMessageCraft.TYPE, ServerMessageCraft.STREAM_CODEC);
+        registerS2CPacket(ServerMessageSyncSmithRecipes.TYPE, ServerMessageSyncSmithRecipes.STREAM_CODEC);
         registerS2CPacket(ServerMessageRefreshRefitScreen.TYPE, ServerMessageRefreshRefitScreen.STREAM_CODEC);
         registerS2CPacket(ServerMessageSwapItem.TYPE, ServerMessageSwapItem.STREAM_CODEC);
         registerS2CPacket(ServerMessageLevelUp.TYPE, ServerMessageLevelUp.STREAM_CODEC);
@@ -137,7 +164,7 @@ public class NetworkHandler {
 
     public static void sendToDimension(CustomPacketPayload message, final Entity centerEntity) {
         if (centerEntity.level() instanceof ServerLevel serverLevel) {
-            for (ServerPlayer player : PlayerLookup.world(serverLevel)) {
+            for (ServerPlayer player : PlayerLookup.level(serverLevel)) {
                 ServerPlayNetworking.send(player, message);
             }
         }

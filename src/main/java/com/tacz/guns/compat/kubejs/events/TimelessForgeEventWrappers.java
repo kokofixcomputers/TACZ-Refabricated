@@ -8,7 +8,7 @@
 //import com.tacz.guns.api.event.server.AmmoHitBlockEvent;
 //import com.tacz.guns.entity.EntityKineticBullet;
 //import com.tacz.guns.resource.modifier.AttachmentCacheProperty;
-//import net.minecraft.resources.ResourceLocation;
+//import net.minecraft.resources.Identifier;
 //import net.minecraft.world.damagesource.DamageSource;
 //import net.minecraft.world.entity.Entity;
 //import net.minecraft.world.entity.LivingEntity;
@@ -50,7 +50,7 @@
 //            return getForgeEvent().getAttacker();
 //        }
 //
-//        default ResourceLocation getGunId() {
+//        default Identifier getGunId() {
 //            return getForgeEvent().getGunId();
 //        }
 //
@@ -84,7 +84,7 @@
 //            getForgeEvent().setAttacker(attacker);
 //        }
 //
-//        default void setGunId(ResourceLocation gunId) {
+//        default void setGunId(Identifier gunId) {
 //            getForgeEvent().setGunId(gunId);
 //        }
 //
@@ -120,7 +120,7 @@
 //            return getForgeEvent().getAttacker();
 //        }
 //
-//        default ResourceLocation getGunId() {
+//        default Identifier getGunId() {
 //            return getForgeEvent().getGunId();
 //        }
 //
@@ -144,7 +144,7 @@
 //            return getForgeEvent().getLogicalSide();
 //        }
 //
-//        default ResourceLocation getGunDisplayId() {
+//        default Identifier getGunDisplayId() {
 //            return getForgeEvent().getGunDisplayId();
 //        }
 //    }

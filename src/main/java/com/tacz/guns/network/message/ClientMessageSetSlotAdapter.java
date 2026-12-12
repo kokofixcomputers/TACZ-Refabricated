@@ -11,7 +11,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -19,7 +19,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class ClientMessageSetSlotAdapter implements CustomPacketPayload {
     public static final CustomPacketPayload.Type<ClientMessageSetSlotAdapter> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("tacz", "client_message_set_slot_adapter"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("tacz", "client_message_set_slot_adapter"));
     public static final StreamCodec<RegistryFriendlyByteBuf, ClientMessageSetSlotAdapter> STREAM_CODEC =
             StreamCodec.of((buf, message) -> encode(message, buf), ClientMessageSetSlotAdapter::decode);
 
@@ -31,9 +31,9 @@ public class ClientMessageSetSlotAdapter implements CustomPacketPayload {
     private final int gunSlotIndex;
     private final AttachmentType attachmentType;
     @Nullable
-    private final ResourceLocation adapterId;
+    private final Identifier adapterId;
 
-    public ClientMessageSetSlotAdapter(int gunSlotIndex, AttachmentType attachmentType, @Nullable ResourceLocation adapterId) {
+    public ClientMessageSetSlotAdapter(int gunSlotIndex, AttachmentType attachmentType, @Nullable Identifier adapterId) {
         this.gunSlotIndex = gunSlotIndex;
         this.attachmentType = attachmentType;
         this.adapterId = adapterId;
@@ -44,14 +44,14 @@ public class ClientMessageSetSlotAdapter implements CustomPacketPayload {
         buf.writeEnum(message.attachmentType);
         buf.writeBoolean(message.adapterId != null);
         if (message.adapterId != null) {
-            buf.writeResourceLocation(message.adapterId);
+            buf.writeIdentifier(message.adapterId);
         }
     }
 
     public static ClientMessageSetSlotAdapter decode(RegistryFriendlyByteBuf buf) {
         int gunSlotIndex = buf.readInt();
         AttachmentType attachmentType = buf.readEnum(AttachmentType.class);
-        ResourceLocation adapterId = buf.readBoolean() ? buf.readResourceLocation() : null;
+        Identifier adapterId = buf.readBoolean() ? buf.readIdentifier() : null;
         return new ClientMessageSetSlotAdapter(gunSlotIndex, attachmentType, adapterId);
     }
 
@@ -74,7 +74,7 @@ public class ClientMessageSetSlotAdapter implements CustomPacketPayload {
         }
 
         ItemStack attachmentItem = gun.getAttachment(player.registryAccess(), gunItem, message.attachmentType);
-        ResourceLocation attachmentId = null;
+        Identifier attachmentId = null;
         if (!attachmentItem.isEmpty()) {
             IAttachment attachment = IAttachment.getIAttachmentOrNull(attachmentItem);
             if (attachment == null || attachment.getType(attachmentItem) != message.attachmentType) {
@@ -90,7 +90,7 @@ public class ClientMessageSetSlotAdapter implements CustomPacketPayload {
             }
             SlotAdapterHelper.removeSlotAdapter(gunItem, message.attachmentType);
         } else {
-            ResourceLocation currentAttachmentId = attachmentId;
+            Identifier currentAttachmentId = attachmentId;
             boolean validSelection = SlotAdapterHelper.getAvailableSlotAdapters(gunItem, message.attachmentType).stream()
                     .filter(entry -> entry.getKey().equals(message.adapterId))
                     .anyMatch(entry -> currentAttachmentId == null || entry.getValue().allowsAttachment(currentAttachmentId));

@@ -9,7 +9,7 @@ import com.tacz.guns.config.util.InteractKeyConfigRead;
 import com.tacz.guns.network.message.ClientMessageAmmoStorageInteract;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -20,16 +20,15 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
-import org.lwjgl.glfw.GLFW;
 
 import static com.tacz.guns.util.InputExtraCheck.isInGame;
 
 @Environment(EnvType.CLIENT)
 public class InteractKey {
     public static final KeyMapping INTERACT_KEY = new KeyMapping("key.tacz.interact.desc",
-            InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_O,
-            "key.category.tacz");
+            InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_O,
+            com.tacz.guns.client.input.TaczKeyCategory.CATEGORY);
 
     public static boolean onInteractControllerPress(boolean isPress) {
         return isPress && onInteractPress(true);
@@ -41,7 +40,7 @@ public class InteractKey {
 
     public static boolean sharesUseBinding(KeyMapping useKey) {
         return !useKey.isUnbound()
-                && KeyBindingHelper.getBoundKeyOf(INTERACT_KEY).equals(KeyBindingHelper.getBoundKeyOf(useKey))
+                && KeyMappingHelper.getBoundKeyOf(INTERACT_KEY).equals(KeyMappingHelper.getBoundKeyOf(useKey))
                 /*&& INTERACT_KEY.getKeyModifier() == useKey.getKeyModifier()*/;
     }
 

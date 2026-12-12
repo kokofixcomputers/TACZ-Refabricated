@@ -93,7 +93,7 @@ public enum GunPackLoader implements RepositorySource {
                 .toList();
         GunMod.LOGGER.info(MARKER, "Found {} possible gunpack(s) and added them to resource set.", gunPacks.size());
         PackLocationInfo info = new PackLocationInfo("tacz_resources", Component.literal("TACZ Resources"), PackSource.BUILT_IN, Optional.empty());
-        PackMetadataSection meta = new PackMetadataSection(Component.translatable("tacz.resources.modresources"), SharedConstants.getCurrentVersion().getPackVersion(packType), Optional.empty());
+        PackMetadataSection meta = new PackMetadataSection(Component.translatable("tacz.resources.modresources"), new net.minecraft.util.InclusiveRange<>(SharedConstants.getCurrentVersion().packVersion(packType), SharedConstants.getCurrentVersion().packVersion(packType)));
         PackSelectionConfig config = new PackSelectionConfig(true, Pack.Position.BOTTOM, false);
         return Pack.readMetaAndCreate(info, createResourcesSupplier(meta, gunPacks), packType, config);
     }
@@ -102,13 +102,13 @@ public enum GunPackLoader implements RepositorySource {
         List<GunPack> packs = List.copyOf(gunPacks);
         return new Pack.ResourcesSupplier() {
             @Override
-            public PackResources openPrimary(PackLocationInfo info) {
+            public net.minecraft.server.packs.PackMetadataResources openMetadata(PackLocationInfo info) {
                 // Pack.readPackMetadata closes this instance before the pack is used.
                 return createResources(info, meta, List.of());
             }
 
             @Override
-            public PackResources openFull(PackLocationInfo info, Pack.Metadata metadata) {
+            public java.util.stream.Stream<PackResources> openResources(PackLocationInfo info, Pack.Metadata metadata) {
                 List<PackResources> resources = new ArrayList<>();
                 try {
                     for (GunPack gunPack : packs) {
@@ -119,7 +119,7 @@ public enum GunPackLoader implements RepositorySource {
                             GunMod.LOGGER.error(MARKER, "Failed to open gun pack {}: {}", gunPack.path, e.getMessage());
                         }
                     }
-                    return createResources(info, meta, resources);
+                    return java.util.stream.Stream.of(createResources(info, meta, resources));
                 } catch (RuntimeException | Error e) {
                     for (PackResources resource : resources) {
                         try {
@@ -288,10 +288,10 @@ public enum GunPackLoader implements RepositorySource {
 
     private static GunPack createGunPack(Path path, PackMeta info) throws IOException {
         if (info.getName() == null || info.getName().isBlank()) throw new IOException("Missing gun pack namespace");
-        List<String> overlays = GunPackOverlayResolver.resolve(info, SharedConstants.getCurrentVersion().getName());
+        List<String> overlays = GunPackOverlayResolver.resolve(info, SharedConstants.getCurrentVersion().name());
         GunPackOverlayResolver.validate(path, overlays);
         return new GunPack(path, info.getName(), overlays,
-                !info.supportsMinecraftVersion(SharedConstants.getCurrentVersion().getName()));
+                !info.supportsMinecraftVersion(SharedConstants.getCurrentVersion().name()));
     }
 
     public record GunPack(Path path, String name, List<String> overlays, boolean needsConversion) {

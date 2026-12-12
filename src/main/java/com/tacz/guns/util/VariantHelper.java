@@ -3,7 +3,7 @@ package com.tacz.guns.util;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import org.jetbrains.annotations.Nullable;
@@ -15,7 +15,7 @@ public final class VariantHelper {
     private VariantHelper() {
     }
 
-    public static void setVariant(ItemStack attachment, ResourceLocation variantId) {
+    public static void setVariant(ItemStack attachment, Identifier variantId) {
         if (attachment.isEmpty() || variantId == null) {
             return;
         }
@@ -23,15 +23,15 @@ public final class VariantHelper {
     }
 
     @Nullable
-    public static ResourceLocation getVariant(ItemStack attachment) {
+    public static Identifier getVariant(ItemStack attachment) {
         if (attachment.isEmpty()) {
             return null;
         }
-        CompoundTag tag = attachment.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).getUnsafe();
-        if (tag == null || !tag.contains(VARIANT_TAG, Tag.TAG_STRING)) {
+        CompoundTag tag = attachment.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        if (tag == null || !tag.contains(VARIANT_TAG)) {
             return null;
         }
-        return ResourceLocation.tryParse(tag.getString(VARIANT_TAG));
+        return Identifier.tryParse(tag.getStringOr(VARIANT_TAG, ""));
     }
 
     public static boolean hasVariant(ItemStack attachment) {

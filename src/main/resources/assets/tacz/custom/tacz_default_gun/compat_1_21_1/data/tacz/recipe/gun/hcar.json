@@ -1,33 +1,23 @@
 {
   "materials": [
     {
-      "item": {
-        "tag": "c:ingots/iron"
-      },
+      "item": "#c:ingots/iron",
       "count": 130
     },
     {
-      "item": {
-        "tag": "c:ingots/gold"
-      },
+      "item": "#c:ingots/gold",
       "count": 18
     },
     {
-      "item": {
-        "tag": "c:gems/diamond"
-      },
+      "item": "#c:gems/diamond",
       "count": 4
     },
     {
-      "item": {
-        "tag": "c:rods/blaze"
-      },
+      "item": "#c:rods/blaze",
       "count": 6
     },
     {
-      "item": {
-        "tag": "c:gems/quartz"
-      },
+      "item": "#c:gems/quartz",
       "count": 4
     }
   ],

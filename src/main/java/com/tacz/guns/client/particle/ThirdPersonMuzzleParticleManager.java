@@ -3,13 +3,12 @@ package com.tacz.guns.client.particle;
 import com.github.mcmodderanchor.simplebedrockmodel.v1.particle.data.ParticleEffectDefinition;
 import com.github.mcmodderanchor.simplebedrockmodel.v1.particle.resource.ParticleDefinitionLoader;
 import com.github.mcmodderanchor.simplebedrockmodel.v1.particle.runtime.ParticleEmitterInstance;
-import com.github.mcmodderanchor.simplebedrockmodel.v1.particle.world.WorldEmitterManager;
 import com.tacz.guns.config.client.RenderConfig;
 import com.tacz.guns.util.time.GunTime;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -100,18 +99,18 @@ public final class ThirdPersonMuzzleParticleManager {
                         ParticleEffectDefinition def = ParticleDefinitionLoader.getInstance().getDefinition(shot.thirdPersonFlashId());
                         if (def != null) {
                             Vec3 spawnPos = new Vec3(muzzleWorld.m30(), muzzleWorld.m31(), muzzleWorld.m32());
-                            flashEmitter = WorldEmitterManager.getInstance().addEmitter(level, spawnPos, Vec3.ZERO, def);
+                            flashEmitter = com.github.mcmodderanchor.simplebedrockmodel.v1.particle.world.WorldEmitterManager.getInstance().addEmitter(level, spawnPos, Vec3.ZERO, def);
                             if (flashEmitter != null) {
                                 flashEmitter.setVariable("muzzle_scale", shot.flashScale());
                                 flashEmitter.setVariable("muzzle_speed", shot.speedScale());
                                 flashEmitter.setFollowAnchor(true);
                                 FLASH_EMITTERS.put(entity, flashEmitter);
-                                WorldEmitterManager.getInstance().updateEmitterAnchor(flashEmitter, muzzleWorld);
+                                com.github.mcmodderanchor.simplebedrockmodel.v1.particle.world.WorldEmitterManager.getInstance().updateEmitterAnchor(flashEmitter, muzzleWorld);
                             }
                         }
                     }
                 } else {
-                    if (!WorldEmitterManager.getInstance().updateEmitterAnchor(flashEmitter, muzzleWorld)) {
+                    if (!com.github.mcmodderanchor.simplebedrockmodel.v1.particle.world.WorldEmitterManager.getInstance().updateEmitterAnchor(flashEmitter, muzzleWorld)) {
                         FLASH_EMITTERS.remove(entity);
                     }
                 }
@@ -132,7 +131,7 @@ public final class ThirdPersonMuzzleParticleManager {
      * @param muzzleWorld 枪口世界矩阵（含旋转），不能只取平移分量——粒子的发射方向要经它变换到世界空间，
      *                    丢掉旋转后方向就成了世界坐标里定死的一条，枪一转就跟不上。
      */
-    private static void spawnEffect(ClientLevel level, Matrix4f muzzleWorld, ResourceLocation definitionId,
+    private static void spawnEffect(ClientLevel level, Matrix4f muzzleWorld, Identifier definitionId,
                                     float scale, float speedScale, float smokeParticleCount, float smokeSize,
                                     @Nullable MuzzleParticleManager.SmokeDirection smokeDirection) {
         ParticleEffectDefinition definition = ParticleDefinitionLoader.getInstance().getDefinition(definitionId);
@@ -140,13 +139,13 @@ public final class ThirdPersonMuzzleParticleManager {
             return;
         }
 
-        ParticleEmitterInstance emitter = WorldEmitterManager.getInstance()
-                .addEmitter(level, new Vec3(muzzleWorld.m30(), muzzleWorld.m31(), muzzleWorld.m32()), Vec3.ZERO, definition);
+        Vec3 spawnPos = new Vec3(muzzleWorld.m30(), muzzleWorld.m31(), muzzleWorld.m32());
+        ParticleEmitterInstance emitter = com.github.mcmodderanchor.simplebedrockmodel.v1.particle.world.WorldEmitterManager.getInstance().addEmitter(level, spawnPos, Vec3.ZERO, definition);
         if (emitter == null) {
             return;
         }
 
-        WorldEmitterManager.getInstance().updateEmitterAnchor(emitter, muzzleWorld);
+        com.github.mcmodderanchor.simplebedrockmodel.v1.particle.world.WorldEmitterManager.getInstance().updateEmitterAnchor(emitter, muzzleWorld);
         emitter.setVariable("smoke_size", smokeSize);
         emitter.setVariable("smoke_vel", speedScale);
         emitter.setVariable("smoke_count", smokeParticleCount);

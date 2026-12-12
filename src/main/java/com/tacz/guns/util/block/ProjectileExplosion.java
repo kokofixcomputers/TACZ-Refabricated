@@ -1,6 +1,5 @@
 package com.tacz.guns.util.block;
 
-import cn.sh1rocu.tacz.mixin.common.accessor.ExplosionAccessor;
 import com.google.common.collect.Sets;
 import com.tacz.guns.config.common.AmmoConfig;
 import com.tacz.guns.compat.sable.SableCompat;
@@ -33,9 +32,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-public class ProjectileExplosion extends Explosion {
+public class ProjectileExplosion extends net.minecraft.world.level.ServerExplosion {
     private static final ExplosionDamageCalculator DEFAULT_CONTEXT = new ExplosionDamageCalculator();
-    private final Level level;
+    private final net.minecraft.server.level.ServerLevel serverLevel;
+    private final java.util.List<BlockPos> toBlowList = new java.util.ArrayList<>();
     private final double x;
     private final double y;
     private final double z;
@@ -46,9 +46,9 @@ public class ProjectileExplosion extends Explosion {
     private final Entity exploder;
     private final ExplosionDamageCalculator damageCalculator;
 
-    public ProjectileExplosion(Level level, Entity owner, Entity exploder, @Nullable DamageSource source, @Nullable ExplosionDamageCalculator damageCalculator, double x, double y, double z, float power, float radius, boolean knockback, Explosion.BlockInteraction mode) {
-        super(level, exploder, source, damageCalculator, x, y, z, radius, AmmoConfig.EXPLOSIVE_AMMO_FIRE.get(), mode, ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION, SoundEvents.GENERIC_EXPLODE);
-        this.level = level;
+    public ProjectileExplosion(net.minecraft.server.level.ServerLevel level, Entity owner, Entity exploder, @Nullable DamageSource source, @Nullable ExplosionDamageCalculator damageCalculator, double x, double y, double z, float power, float radius, boolean knockback, Explosion.BlockInteraction mode) {
+        super(level, exploder, source, damageCalculator, new Vec3(x, y, z), radius, AmmoConfig.EXPLOSIVE_AMMO_FIRE.get(), mode);
+        this.serverLevel = level;
         this.x = x;
         this.y = y;
         this.z = z;
@@ -60,15 +60,19 @@ public class ProjectileExplosion extends Explosion {
         this.knockback = knockback;
     }
 
+    public java.util.List<BlockPos> getToBlow() {
+        return toBlowList;
+    }
+
     @Override
-    public void explode() {
+    public int explode() {
         // 防止直接调用时使用无效半径进行爆炸计算
         if (!Float.isFinite(this.radius) || this.radius <= 0) {
-            return;
+            return 0;
         }
-        this.level.gameEvent(this.exploder, GameEvent.EXPLODE, BlockPos.containing(this.x, this.y, this.z));
+        this.serverLevel.gameEvent(this.exploder, GameEvent.EXPLODE, BlockPos.containing(this.x, this.y, this.z));
         Set<BlockPos> set = Sets.newHashSet();
-        SableCompat.ExplosionTrace subLevelTrace = SableCompat.explosionTrace(this.level,
+        SableCompat.ExplosionTrace subLevelTrace = SableCompat.explosionTrace(this.serverLevel,
                 new Vec3(this.x, this.y, this.z), this.damageCalculator,
                 this.knockback && AmmoConfig.EXPLOSIVE_AMMO_KNOCK_BACK.get());
         int i = 16;
@@ -84,16 +88,16 @@ public class ProjectileExplosion extends Explosion {
                         d0 /= d3;
                         d1 /= d3;
                         d2 /= d3;
-                        float f = this.radius * (0.7F + this.level.random.nextFloat() * 0.6F);
+                        float f = this.radius * (0.7F + this.serverLevel.getRandom().nextFloat() * 0.6F);
                         double blockX = this.x;
                         double blockY = this.y;
                         double blockZ = this.z;
 
                         for (float f1 = 0.3F; f > 0.0F; f -= 0.22500001F) {
                             BlockPos pos = BlockPos.containing(blockX, blockY, blockZ);
-                            BlockState blockState = this.level.getBlockState(pos);
-                            FluidState fluidState = this.level.getFluidState(pos);
-                            if (!this.level.isInWorldBounds(pos)) {
+                            BlockState blockState = this.serverLevel.getBlockState(pos);
+                            FluidState fluidState = this.serverLevel.getFluidState(pos);
+                            if (!this.serverLevel.isInWorldBounds(pos)) {
                                 break;
                             }
 
@@ -104,12 +108,12 @@ public class ProjectileExplosion extends Explosion {
                                 }
                             }
 
-                            Optional<Float> optional = this.damageCalculator.getBlockExplosionResistance(this, this.level, pos, blockState, fluidState);
+                            Optional<Float> optional = this.damageCalculator.getBlockExplosionResistance(this, this.serverLevel, pos, blockState, fluidState);
                             if (optional.isPresent()) {
                                 f -= (optional.get() + f1) * f1;
                             }
 
-                            if (f > 0.0F && this.damageCalculator.shouldBlockExplode(this, this.level, pos, blockState, f)) {
+                            if (f > 0.0F && this.damageCalculator.shouldBlockExplode(this, this.serverLevel, pos, blockState, f)) {
                                 set.add(pos);
                             }
 
@@ -122,7 +126,7 @@ public class ProjectileExplosion extends Explosion {
             }
         }
 
-        this.getToBlow().addAll(set);
+        this.toBlowList.addAll(set);
         float radius = this.radius;
         int minX = Mth.floor(this.x - (double) radius - 1.0D);
         int maxX = Mth.floor(this.x + (double) radius + 1.0D);
@@ -131,8 +135,8 @@ public class ProjectileExplosion extends Explosion {
         int minZ = Mth.floor(this.z - (double) radius - 1.0D);
         int maxZ = Mth.floor(this.z + (double) radius + 1.0D);
         radius *= 2;
-        List<Entity> entities = this.level.getEntities(this.exploder, new AABB(minX, minY, minZ, maxX, maxY, maxZ));
-        // net.minecraftforge.event.ForgeEventFactory.onExplosionDetonate(this.level, this, entities, radius);
+        List<Entity> entities = this.serverLevel.getEntities(this.exploder, new AABB(minX, minY, minZ, maxX, maxY, maxZ));
+        // net.minecraftforge.event.ForgeEventFactory.onExplosionDetonate(this.serverLevel, this, entities, radius);
         Vec3 explosionPos = new Vec3(this.x, this.y, this.z);
 
         for (Entity entity : entities) {
@@ -175,7 +179,7 @@ public class ProjectileExplosion extends Explosion {
                 d[13] = new Vec3(deltaX, deltaY, boundingBox.maxZ);
                 d[14] = new Vec3(deltaX, deltaY, deltaZ);
                 for (int s = 0; s < 15; s++) {
-                    result = BlockRayTrace.rayTraceBlocks(this.level, new ClipContext(explosionPos, d[s], ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()));
+                    result = BlockRayTrace.rayTraceBlocks(this.serverLevel, new ClipContext(explosionPos, d[s], ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()));
                     minDistance = (result.getType() != BlockHitResult.Type.BLOCK) ? Math.min(minDistance, explosionPos.distanceTo(d[s])) : minDistance;
                 }
                 strength = minDistance * 2 / radius;
@@ -197,7 +201,7 @@ public class ProjectileExplosion extends Explosion {
             }
 
             double damage = 1.0D - strength;
-            entity.hurt(((ExplosionAccessor) this).tacz$getDamageSource(), (float) damage * this.power);
+            entity.hurtServer(this.serverLevel, this.getDamageSource(), (float) damage * this.power);
 
             if (entity instanceof LivingEntity livingEntity) {
                 damage *= (1.0F - livingEntity.getAttributeValue(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE));
@@ -214,5 +218,12 @@ public class ProjectileExplosion extends Explosion {
                 }
             }
         }
+        if (this.getBlockInteraction() != Explosion.BlockInteraction.KEEP) {
+            this.interactWithBlocks(this.toBlowList);
+        }
+        if (AmmoConfig.EXPLOSIVE_AMMO_FIRE.get()) {
+            this.createFire(this.toBlowList);
+        }
+        return this.toBlowList.size();
     }
 }

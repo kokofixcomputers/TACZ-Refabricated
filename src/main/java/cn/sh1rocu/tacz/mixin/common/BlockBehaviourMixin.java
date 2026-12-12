@@ -20,10 +20,10 @@ public class BlockBehaviourMixin {
             method = "onExplosionHit",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/world/level/block/Block;wasExploded(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/Explosion;)V"
+                    target = "Lnet/minecraft/world/level/block/Block;wasExploded(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/Explosion;)V"
             )
     )
-    private void tacz$onBlockExploded(Block instance, Level level, BlockPos blockPos, Explosion explosion, Operation<Void> original, @Local(argsOnly = true) BlockState state) {
+    private void tacz$onBlockExploded(Block instance, net.minecraft.server.level.ServerLevel level, BlockPos blockPos, Explosion explosion, Operation<Void> original, @Local(argsOnly = true) BlockState state) {
         if (state.getBlock() instanceof IBlockExtension block) {
             block.tacz$onBlockExploded(state, level, blockPos, explosion);
         } else {
@@ -31,8 +31,8 @@ public class BlockBehaviourMixin {
         }
     }
 
-    @WrapWithCondition(method = "onExplosionHit", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z"))
-    private boolean tacz$dontJust2Air(Level level, BlockPos pos, BlockState airState, int flag, @Local(argsOnly = true) BlockState state) {
+    @WrapWithCondition(method = "onExplosionHit", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerLevel;setBlockAndUpdate(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z"))
+    private boolean tacz$dontJust2Air(net.minecraft.server.level.ServerLevel level, BlockPos pos, BlockState airState, @Local(argsOnly = true) BlockState state) {
         return !(state.getBlock() instanceof IBlockExtension);
     }
 }

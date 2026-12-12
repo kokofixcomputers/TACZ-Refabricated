@@ -20,7 +20,7 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
@@ -55,7 +55,7 @@ public final class HitSurfaceParticleSpawner {
         }
         BlockState blockState = level.getBlockState(blockPos);
         ParticleEngine particleEngine = Minecraft.getInstance().particleEngine;
-        RandomSource random = level.random;
+        RandomSource random = level.getRandom();
         Integer blockParticleCount = getAmmoBlockParticleCount(ammoId);
         Vec3 normal = SableCompat.worldNormal(level, blockPos, direction);
         spawnBlockParticles(particleEngine, random, blockState, hitPos, normal, blockParticleCount, incendiary);
@@ -105,7 +105,7 @@ public final class HitSurfaceParticleSpawner {
     @Nullable
     private static Integer getAmmoBlockParticleCount(String ammoId) {
         try {
-            return TimelessAPI.getClientAmmoIndex(ResourceLocation.tryParse(ammoId))
+            return TimelessAPI.getClientAmmoIndex(Identifier.tryParse(ammoId))
                     .map(ammoIndex -> ammoIndex.getHitBlockParticleCount())
                     .orElse(null);
         } catch (Exception ignored) {
@@ -116,13 +116,13 @@ public final class HitSurfaceParticleSpawner {
     @Nullable
     private static List<HitSurfaceParticle> getDisplayParticles(String ammoId, String gunId, String gunDisplayId) {
         try {
-            ResourceLocation gunDisplayLocation = ResourceLocation.tryParse(gunDisplayId);
-            ResourceLocation gunLocation = ResourceLocation.tryParse(gunId);
+            Identifier gunDisplayLocation = Identifier.tryParse(gunDisplayId);
+            Identifier gunLocation = Identifier.tryParse(gunId);
             var gunDisplay = TimelessAPI.getGunDisplay(gunDisplayLocation, gunLocation);
             if (gunDisplay.isPresent() && gunDisplay.get().getHitSurfaceParticles() != null) {
                 return gunDisplay.get().getHitSurfaceParticles();
             }
-            return TimelessAPI.getClientAmmoIndex(ResourceLocation.tryParse(ammoId))
+            return TimelessAPI.getClientAmmoIndex(Identifier.tryParse(ammoId))
                     .map(ammoIndex -> ammoIndex.getHitSurfaceParticles())
                     .orElse(null);
         } catch (Exception ignored) {
@@ -187,12 +187,12 @@ public final class HitSurfaceParticleSpawner {
         }
         if (DUST.equals(particleId)) {
             float[] color = colorOrDefault(particle.getColor(), 1.0f, 0.35f, 0.1f);
-            return new DustParticleOptions(new Vector3f(color[0], color[1], color[2]), positiveScale(particle));
+            return new DustParticleOptions(net.minecraft.util.ARGB.colorFromFloat(1f, color[0], color[1], color[2]), positiveScale(particle));
         }
         if (DUST_COLOR_TRANSITION.equals(particleId)) {
             float[] color = colorOrDefault(particle.getColor(), 1.0f, 0.35f, 0.1f);
-            Vector3f fromColor = new Vector3f(color[0], color[1], color[2]);
-            Vector3f toColor = new Vector3f(color[0] * 0.25f, color[1] * 0.25f, color[2] * 0.25f);
+            int fromColor = net.minecraft.util.ARGB.colorFromFloat(1f, color[0], color[1], color[2]);
+            int toColor = net.minecraft.util.ARGB.colorFromFloat(1f, color[0] * 0.25f, color[1] * 0.25f, color[2] * 0.25f);
             return new DustColorTransitionOptions(fromColor, toColor, positiveScale(particle));
         }
         if (ITEM.equals(particleId)) {
@@ -207,7 +207,7 @@ public final class HitSurfaceParticleSpawner {
 
     private static String normalizeParticleId(String particleName) {
         String firstToken = particleName.split("\\s+", 2)[0];
-        ResourceLocation id = ResourceLocation.tryParse(firstToken);
+        Identifier id = Identifier.tryParse(firstToken);
         if (id == null) {
             return firstToken;
         }
@@ -231,7 +231,9 @@ public final class HitSurfaceParticleSpawner {
         String color = particle.getColor();
         if (StringUtils.isNotBlank(color)) {
             float[] rgb = ColorHex.colorTextToRbgFloatArray(color);
-            result.setColor(rgb[0], rgb[1], rgb[2]);
+            if (result instanceof net.minecraft.client.particle.SingleQuadParticle quad) {
+                quad.setColor(rgb[0], rgb[1], rgb[2]);
+            }
         }
         Float scale = particle.getScale();
         if (scale != null && scale > 0 && !usesScaleInParticleOptions(particle)) {

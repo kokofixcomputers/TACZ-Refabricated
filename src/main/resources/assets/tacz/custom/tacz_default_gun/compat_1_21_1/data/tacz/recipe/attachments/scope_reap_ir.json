@@ -1,39 +1,27 @@
 {
   "materials": [
     {
-      "item": {
-        "tag": "c:ingots/iron"
-      },
+      "item": "#c:ingots/iron",
       "count": 16
     },
     {
-      "item": {
-        "tag": "c:ingots/copper"
-      },
+      "item": "#c:ingots/copper",
       "count": 12
     },
     {
-      "item": {
-        "tag": "c:gems/amethyst"
-      },
+      "item": "#c:gems/amethyst",
       "count": 3
     },
     {
-      "item": {
-        "tag": "c:dusts/redstone"
-      },
+      "item": "#c:dusts/redstone",
       "count": 16
     },
     {
-      "item": {
-        "tag": "c:dusts/glowstone"
-      },
+      "item": "#c:dusts/glowstone",
       "count": 12
     },
     {
-      "item": {
-        "item": "minecraft:shroomlight"
-      },
+      "item": "minecraft:shroomlight",
       "count": 6
     }
   ],

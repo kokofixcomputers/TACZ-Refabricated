@@ -1,11 +1,10 @@
 package com.tacz.guns.compat.shouldersurfing;
 
-import com.github.exopandora.shouldersurfing.api.model.Perspective;
-import com.github.exopandora.shouldersurfing.client.InputHandler;
+import com.github.exopandora.shouldersurfing.api.client.IShoulderSurfing;
 
 public class ShoulderSurfingCompatInner {
     public static boolean showCrosshair() {
-        Perspective current = Perspective.current();
-        return current == Perspective.SHOULDER_SURFING && !InputHandler.FREE_LOOK.isDown();
+        IShoulderSurfing api = IShoulderSurfing.getInstance();
+        return api.isShoulderSurfing() && !api.isFreeLooking();
     }
 }

@@ -16,7 +16,7 @@ public class GunSmithTableIngredientSerializer implements JsonDeserializer<GunSm
             if (!jsonObject.has("item")) {
                 throw new JsonSyntaxException("Expected " + jsonObject + " must has a item member");
             }
-            Ingredient ingredient = Ingredient.CODEC.parse(JsonOps.INSTANCE, jsonObject.get("item")).getOrThrow();
+            Ingredient ingredient = GunSmithTableIngredient.INGREDIENT_CODEC.parse(JsonOps.INSTANCE, jsonObject.get("item")).getOrThrow();
             int count = 1;
             if (jsonObject.has("count")) {
                 count = Math.max(GsonHelper.getAsInt(jsonObject, "count"), 1);

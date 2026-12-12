@@ -1,169 +1,45 @@
 plugins {
-    id 'fabric-loom' version '1.16.3'
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
     id 'maven-publish'
 }
 
 version = project.mod_version
 group = project.maven_group
-
-base {
-    archivesName = "${archives_base_name}"
-}
-
-fabricApi {
-    configureDataGeneration {
-        client = true
-    }
-}
+base { archivesName = "${archives_base_name}" }
 
 loom {
     accessWidenerPath = file("src/main/resources/tacz.accesswidener")
-    mixin {
-        defaultRefmapName = "tacz.refmap.json"
-    }
-    runs {
-        datagen {
-            property "fabric-api.datagen.modid", "tacz"
-        }
-    }
 }
 
 repositories {
-    maven {
-        // 阿里云镜像，方便国内开发
-        url = uri("https://maven.aliyun.com/repository/public/")
-        content {
-            includeGroup 'org.apache.commons'
-        }
-    }
-    maven {
-        // location of the maven that hosts JEI files since January 2023
-        // Patchouli
-        name = "Jared's maven"
-        url = "https://maven.blamejared.com/"
-    }
-    maven {
-        url "https://repo.sleeping.town"
-        content {
-            includeGroup("dev.emi")
-        }
-    }
-    maven {
-        // location of a maven mirror for JEI files, as a fallback
-        name = "Mod Maven"
-        url = "https://modmaven.k-4u.nl"
-    }
-    maven {
-        url "https://cursemaven.com"
-        content {
-            includeGroup "curse.maven"
-        }
-    }
-    maven {
-        name = "Modrinth"
-        url = "https://api.modrinth.com/maven"
-    }
-    maven { url "https://maven.shedaniel.me/" } // cloth config api
-    maven { url "https://dvs1.progwml6.com/files/maven/" }
-    maven { url "https://modmaven.dev" }
-    maven {
-        name = 'tterrag maven'
-        url = 'https://maven.tterrag.com/'
-    }
-    maven {
-        // Shedaniel's maven (Architectury API)
-        url = "https://maven.architectury.dev"
-        content {
-            includeGroup "dev.architectury"
-        }
-    }
-    maven {
-        // latvian.dev Maven (KubeJS and Rhino)
-        url "https://maven.latvian.dev/releases"
-        content {
-            includeGroup "dev.latvian.mods"
-            includeGroup "dev.latvian.apps"
-        }
-    }
-    maven {
-        url 'https://jitpack.io'
-        content {
-            includeGroup "com.github.rtyley"
-            includeGroup "com.github.FiguraMC.luaj"
-        }
-    }
-    maven {
-        name "KosmX's maven"
-        url 'https://maven.kosmx.dev/'
-    }
-    maven {// CCA
-        name = "Ladysnake Mods"
-        url = 'https://maven.ladysnake.org/releases'
-    }
-    maven {// Forge Config API Port
-        name = "Fuzs Mod Resources"
-        url = "https://raw.githubusercontent.com/Fuzss/modresources/main/maven/"
-    }
-    maven {// ModMenu
-        name = "Terraformers"
-        url = "https://maven.terraformersmc.com/"
-    }
-    maven {
-        name = 'ParchmentMC'
-        url = 'https://maven.parchmentmc.org'
-    }
-    maven {
-        name = "devOSSnapshots"
-        url = uri("https://mvn.devos.one/snapshots")
-    }
-    repositories {
-        exclusiveContent { // Sable
-            forRepository {
-                maven {
-                    url = "https://maven.ryanhcode.dev/releases"
-                    name = "RyanHCode Maven"
-                }
-            }
-            filter {
-                includeGroup("dev.ryanhcode.sable")
-                includeGroup("dev.ryanhcode.sable-companion")
-                includeGroup("dev.simulated_team.simulated")
-            }
-        }
-    }
+    maven { name = "Modrinth"; url = "https://api.modrinth.com/maven" }
+    maven { url "https://cursemaven.com"; content { includeGroup "curse.maven" } }
+    maven { url "https://maven.ladysnake.org/releases" }
+    maven { url "https://maven.shedaniel.me/" }
+    maven { url "https://maven.architectury.dev"; content { includeGroup "dev.architectury" } }
+    maven { url 'https://jitpack.io'; content { includeGroup "com.github.rtyley"; includeGroup "com.github.FiguraMC.luaj" } }
+    maven { name "KosmX's maven"; url 'https://maven.kosmx.dev/' }
+    maven { name = "Fuzs Mod Resources"; url = "https://raw.githubusercontent.com/Fuzss/modresources/main/maven/" }
+    maven { url "https://maven.terraformersmc.com/" }
+    maven { url "https://api.modrinth.com/maven" }
     mavenCentral()
     mavenLocal()
-    flatDir {
-        dir 'libs'
-    }
 }
 
 dependencies {
-    // To change the versions see the gradle.properties file
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    // mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
-    mappings loom.layered() {
-        officialMojangMappings()
-        parchment("org.parchmentmc.data:parchment-${project.parchment_minecraft_version}:${project.parchment_mappings_version}@zip")
-    }
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
 
-    modCompileOnly 'com.google.code.findbugs:jsr305:3.0.2'
-    annotationProcessor 'com.google.code.findbugs:jsr305:3.0.2'
-
-    modImplementation(include("libs:simplebedrockmodel-fabric:2.6.4+mc1.21.1"))
-    implementation("com.maydaymemory:mae:1.1.4") {
+    implementation(include("cn.sh1rocu:simplebedrockmodel-fabric:2.6.4+mc26.3"))
+    implementation(include("com.maydaymemory:mae:1.1.4")) {
         exclude group: 'com.google.code.findbugs', module: 'jsr305'
         exclude group: 'it.unimi.dsi', module: 'fastutil'
         exclude group: 'org.joml', module: 'joml'
     }
-
-    // Apache Commons Math 库，用于进行一些插值运算
     implementation(include('org.apache.commons:commons-math3:3.6.1'))
-
-    // LuaJ 库，将 lua 脚本语言引入用于控制枪械的逻辑和动画状态机
     implementation(include('com.github.FiguraMC.luaj:luaj-core:3.0.8-figura')) {
         exclude group: 'org.apache.commons', module: 'commons-lang3'
     }
@@ -174,96 +50,23 @@ dependencies {
         exclude group: 'org.apache.commons', module: 'commons-lang3'
     }
 
-    // compile against the JEI API but do not include it at runtime
-    modCompileOnly("mezz.jei:jei-1.21.1-common-api:${jei_version}")
-    modCompileOnly("mezz.jei:jei-1.21.1-fabric-api:${jei_version}")
-    // at runtime, use the full JEI jar for Fabric
-    // modLocalRuntime("mezz.jei:jei-1.21.1-fabric:${jei_version}")
+    implementation(include("org.ladysnake.cardinal-components-api:cardinal-components-base:${cca_version}"))
+    implementation(include("org.ladysnake.cardinal-components-api:cardinal-components-entity:${cca_version}"))
+    api "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${forgeconfigapiport_version}"
 
-    // EMI
-    modCompileOnly("dev.emi:emi-fabric:1.1.24+1.21.1:api")
-    modLocalRuntime("dev.emi:emi-fabric:1.1.24+1.21.1")
+    // Optional integrations with 26.3 builds (compile-only; runtime copies for dev testing)
+    compileOnly "maven.modrinth:cloth-config:26.3.161+fabric"
+    compileOnly "maven.modrinth:modmenu:21.0.3"
+    compileOnly "maven.modrinth:jei:31.25.0.136"
+    compileOnly "maven.modrinth:carry-on:2.12.2"
+    compileOnly "maven.modrinth:shoulder-surfing-reloaded:26.3-5.3.1+fabric"
+    compileOnly "maven.modrinth:zoomify:2.17.2+mc26.3"
+    runtimeOnly "maven.modrinth:cloth-config:26.3.161+fabric"
+    runtimeOnly "maven.modrinth:modmenu:21.0.3"
 
-    // 假人，测试近战伤害
-    modLocalRuntime "curse.maven:selene-499980:6914081"
-    modLocalRuntime "curse.maven:mmmmmmmmmmmm-225738:6826532"
-    // 手柄按键支持
-    modCompileOnly "curse.maven:framework-549225:6531437"
-    modCompileOnly("curse.maven:controllable-317269:6850103")
-
-    // 越肩视角，用来兼容第三人称准星
-    modCompileOnly "curse.maven:shoulder-surfing-reloaded-243190:6784174"
-    modLocalRuntime "curse.maven:shoulder-surfing-reloaded-243190:6784174"
-
-    modCompileOnly "me.shedaniel.cloth:cloth-config-fabric:${cloth_config_fabric}"
-    modLocalRuntime "me.shedaniel.cloth:cloth-config-fabric:${cloth_config_fabric}"
-
-    modCompileOnly "maven.modrinth:sodium:mc1.21.1-0.6.5-fabric"
-
-    // Iris
-    modCompileOnly 'maven.modrinth:iris:1.8.14-beta.1+1.21.1-fabric'
-
-    modCompileOnly "curse.maven:carry-on-274259:${carry_on_id}"
-
-    modCompileOnly "dev.kosmx.player-anim:player-animation-lib-fabric:${player_animation_lib}"
-    modLocalRuntime "dev.kosmx.player-anim:player-animation-lib-fabric:${player_animation_lib}"
-
-    // kjs暂无Fabric1.21
-    // kubejs开发环境引入
-    // modCompileOnly "dev.latvian.mods:kubejs-fabric:${kubejs_version}"
-    // modCompileOnly "dev.latvian.mods:rhino-fabric:${rhino_version}"
-
-    // For REI
-    modCompileOnly "dev.architectury:architectury-fabric:${architectury_version}"
-
-    // CCA
-    modImplementation(include("org.ladysnake.cardinal-components-api:cardinal-components-base:6.1.2"))
-    modImplementation(include("org.ladysnake.cardinal-components-api:cardinal-components-entity:6.1.2"))
-
-    modLocalRuntime "curse.maven:nonconflictkeys-fabric-865546:4572953"
-
-
-    // Forge Config API Port
-    modApi "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:21.1.4"
-
-    // ModMenu
-    modCompileOnly("com.terraformersmc:modmenu:11.0.3")
-    modLocalRuntime("com.terraformersmc:modmenu:11.0.3")
-
-    // Zoomify
-    modCompileOnly "maven.modrinth:zoomify:2.14.4+1.21.1"
-
-    modCompileOnly "maven.modrinth:immediatelyfast:1.6.6+1.21.1-fabric"
-
-    modLocalRuntime "maven.modrinth:tweakeroo:0.21.59"
-    modLocalRuntime "maven.modrinth:malilib:0.21.9"
-
-    // REI
-    modRuntimeOnly "me.shedaniel:RoughlyEnoughItems-fabric:$rei_version"
-    modCompileOnly "me.shedaniel:RoughlyEnoughItems-api-fabric:$rei_version"
-    modCompileOnly "me.shedaniel:RoughlyEnoughItems-default-plugin-fabric:$rei_version"
-
-    modLocalRuntime "maven.modrinth:flashback:pOGQFvgK"
-    localRuntime("com.moulberry:mixinconstraints:1.0.8")
-    modLocalRuntime("com.moulberry:lattice:1.2.18") {
-        attributes {
-            attribute(Attribute.of("earth.terrarium.cloche.modLoader", String), "fabric")
-        }
-    }
-
-    // 加速渲染
-    modCompileOnly "maven.modrinth:accrelatedrendering-refabricated:pgm8CkON"
-    modLocalRuntime "maven.modrinth:accrelatedrendering-refabricated:pgm8CkON"
-
-    // Sable
-    modApi("dev.ryanhcode.sable:sable-fabric-${project.minecraft_version}:${project.sable_version}")
-//    modCompileOnly("dev.simulated_team.simulated:simulated-fabric-1.21.1:1.3.2") {
-//        transitive = false
-//    }
-    // TODO: wait Fabric
-    modCompileOnly("dev.simulated_team.simulated:simulated-common-1.21.1:1.3.2") {
-        transitive = false
-    }
+    // Optional integrations (re-enable per-module once their 26.3 builds/APIs are wired):
+    // JEI, REI, EMI, Cloth Config, ModMenu, Sodium, Iris, Carry On, Shoulder Surfing, Zoomify,
+    // ImmediatelyFast, Controllable, PlayerAnimator, AcceleratedRendering, Sable
 }
 
 processResources {
@@ -271,47 +74,50 @@ processResources {
     inputs.property "minecraft_version", project.minecraft_version
     inputs.property "loader_version", project.loader_version
     filteringCharset "UTF-8"
-
     filesMatching("fabric.mod.json") {
-        expand "version": project.version,
-                "minecraft_version": project.minecraft_version,
-                "loader_version": project.loader_version
+        expand "version": project.version, "minecraft_version": project.minecraft_version, "loader_version": project.loader_version
     }
 }
 
-def targetJavaVersion = 21
 tasks.withType(JavaCompile).configureEach {
     it.options.encoding = "UTF-8"
-    if (targetJavaVersion >= 10 || JavaVersion.current().isJava10Compatible()) {
-        it.options.release.set(targetJavaVersion)
-    }
+    it.options.release = 25
+    options.compilerArgs += ["-Xmaxerrs", "20000"]
 }
 
 java {
-    def javaVersion = JavaVersion.toVersion(targetJavaVersion)
-    if (JavaVersion.current() < javaVersion) {
-        toolchain.languageVersion = JavaLanguageVersion.of(targetJavaVersion)
-    }
     withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
 }
 
 jar {
-    from("LICENSE") {
-        rename { "${it}_${project.archives_base_name}" }
+    from("LICENSE") { rename { "${it}_${project.archives_base_name}" } }
+}
+
+tasks.register('printCp') { doLast { println "CP=" + sourceSets.main.compileClasspath.asPath } }
+
+// STAGE 1: rendering/GUI and third-party-compat sources are excluded until ported to 26.3.
+if (project.findProperty('stage1') != 'off') {
+    sourceSets.main.java.exclude(
+        
+        // STAGE2 deferrals inside client/renderer (scope lens/thermal, block entity renderers, external/SBM-mesh gun renderers)
+        
+        '**/client/renderer/block/DisplayGun*.java', '**/client/renderer/external/ExternalGun*.java', '**/client/renderer/item/ExternalGunItemVboRenderer.java', '**/client/renderer/item/ScreenItemVboContext.java',
+        
+          '**/mixin/client/ar/**', '**/mixin/client/iris/**',
+        '**/com/tacz/guns/mixin/client/BindingContextMixin.java', '**/com/tacz/guns/mixin/client/EntityRenderDispatcherMixin.java', '**/mixin/compat/controllable/**', '**/mixin/compat/tweakeroo/**')
+    // compat packages ported so far (everything else under compat/ stays excluded)
+    def portedCompat = ['compat/cloth/', 'compat/jrei/common/', 'compat/jrei/jei/', 'compat/carryon/', 'compat/zoomify/', 'compat/shouldersurfing/', 'cn/sh1rocu/tacz/compat/modmenu/']
+    // compat: keep only the soft-dependency-free Sable entry points that common code calls
+    sourceSets.main.java.exclude { fte ->
+        def p = fte.relativePath.pathString
+        !fte.isDirectory() && !portedCompat.any { p.contains(it) } && p.contains('com/tacz/guns/compat/') && !(p.endsWith('compat/ar/ARCompat.java') || p.endsWith('compat/iris/IrisCompat.java')) && !(p.contains('compat/sable/') &&
+            (p.endsWith('SableCompat.java') || p.endsWith('BulletRayTraceContext.java') || p.endsWith('AssemblyBlockPairs.java')))
     }
 }
 
-publishing {
-    publications {
-        create("mavenJava", MavenPublication) {
-            artifactId = "${project.archives_base_name}"
-            from components.java
-        }
-    }
-
-    repositories {
-        maven {
-            url "file:///D:/github_maven/Sh1roCu_MCRepo/repository"
-        }
-    }
+// STAGE 1b: -Pcommononly=true excludes every client package, to verify the server/common half compiles on its own.
+if (project.findProperty('commononly') == 'true') {
+    sourceSets.main.java.exclude('**/com/tacz/guns/client/**')
 }

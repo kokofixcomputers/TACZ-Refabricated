@@ -8,7 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 
 /**
@@ -16,7 +16,7 @@ import net.minecraft.world.entity.player.Player;
  */
 public class ServerMessageGunUnload implements CustomPacketPayload {
     public static final CustomPacketPayload.Type<ServerMessageGunUnload> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("tacz", "server_message_gun_unload"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("tacz", "server_message_gun_unload"));
     public static final StreamCodec<RegistryFriendlyByteBuf, ServerMessageGunUnload> STREAM_CODEC =
             StreamCodec.of((buf, message) -> encode(message, buf), ServerMessageGunUnload::decode);
 
@@ -25,21 +25,21 @@ public class ServerMessageGunUnload implements CustomPacketPayload {
         return TYPE;
     }
 
-    private final ResourceLocation gunId;
-    private final ResourceLocation gunDisplayId;
+    private final Identifier gunId;
+    private final Identifier gunDisplayId;
 
-    public ServerMessageGunUnload(ResourceLocation gunId, ResourceLocation gunDisplayId) {
+    public ServerMessageGunUnload(Identifier gunId, Identifier gunDisplayId) {
         this.gunId = gunId;
         this.gunDisplayId = gunDisplayId;
     }
 
     public static void encode(ServerMessageGunUnload message, RegistryFriendlyByteBuf buf) {
-        buf.writeResourceLocation(message.gunId);
-        buf.writeResourceLocation(message.gunDisplayId);
+        buf.writeIdentifier(message.gunId);
+        buf.writeIdentifier(message.gunDisplayId);
     }
 
     public static ServerMessageGunUnload decode(RegistryFriendlyByteBuf buf) {
-        return new ServerMessageGunUnload(buf.readResourceLocation(), buf.readResourceLocation());
+        return new ServerMessageGunUnload(buf.readIdentifier(), buf.readIdentifier());
     }
 
     @Environment(EnvType.CLIENT)

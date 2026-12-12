@@ -7,7 +7,7 @@ import com.tacz.guns.client.gui.GunRefitScreen;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -41,14 +41,14 @@ public class GunAttachmentSlot extends Button implements IStackTooltip {
     }
 
     @Override
-    public void renderWidget(@NotNull GuiGraphics graphics, int pMouseX, int pMouseY, float pPartialTick) {
+    protected void extractContents(@NotNull GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
         if (this.isHoveredOrFocused()) {
             Font font = Minecraft.getInstance().font;
             int yOffset = this.getY() + 20;
             if (this.selected && !attachmentItem.isEmpty()) {
                 yOffset = this.getY() + 30;
             }
-            graphics.drawCenteredString(font, Component.translatable(nameKey), this.getX() + this.getWidth() / 2, yOffset, ChatFormatting.WHITE.getColor());
+            graphics.centeredText(font, Component.translatable(nameKey), this.getX() + this.getWidth() / 2, yOffset, net.minecraft.util.CommonColors.WHITE);
         }
         ItemStack gunItem = inventory.getItem(gunItemIndex);
         IGun iGun = IGun.getIGunOrNull(gunItem);
@@ -56,27 +56,23 @@ public class GunAttachmentSlot extends Button implements IStackTooltip {
             return;
         }
 
-        RenderSystem.disableDepthTest();
-        RenderSystem.enableBlend();
         // 渲染外框
         int x = this.getX();
         int y = this.getY();
         if (isHoveredOrFocused() || selected) {
-            graphics.blit(GunRefitScreen.SLOT_TEXTURE, x, y, 0, 0, width, height, GunRefitScreen.SLOT_SIZE, GunRefitScreen.SLOT_SIZE);
+            graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, GunRefitScreen.SLOT_TEXTURE, x, y, (float)0, (float)0, width, height, GunRefitScreen.SLOT_SIZE, GunRefitScreen.SLOT_SIZE);
         } else {
-            graphics.blit(GunRefitScreen.SLOT_TEXTURE, x + 1, y + 1, 1, 1, width - 2, height - 2, GunRefitScreen.SLOT_SIZE, GunRefitScreen.SLOT_SIZE);
+            graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, GunRefitScreen.SLOT_TEXTURE, x + 1, y + 1, (float)1, (float)1, width - 2, height - 2, GunRefitScreen.SLOT_SIZE, GunRefitScreen.SLOT_SIZE);
         }
         // 渲染内部物品，或者空置时的icon
         this.attachmentItem = iGun.getAttachment(Minecraft.getInstance().level.registryAccess(), gunItem, type);
         if (!attachmentItem.isEmpty()) {
-            graphics.renderItem(attachmentItem, x + 1, y + 1);
+            graphics.item(attachmentItem, x + 1, y + 1);
         } else {
             int xOffset = GunRefitScreen.getSlotTextureXOffset(gunItem, type);
-            graphics.blit(GunRefitScreen.ICONS_TEXTURE, x + 2, y + 2, width - 4, height - 4, xOffset, 0, GunRefitScreen.ICON_UV_SIZE, GunRefitScreen.ICON_UV_SIZE, GunRefitScreen.getSlotsTextureWidth(), GunRefitScreen.ICON_UV_SIZE);
+            graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, GunRefitScreen.ICONS_TEXTURE, x + 2, y + 2, (float)xOffset, (float)0, width - 4, height - 4, GunRefitScreen.ICON_UV_SIZE, GunRefitScreen.ICON_UV_SIZE, GunRefitScreen.getSlotsTextureWidth(), GunRefitScreen.ICON_UV_SIZE);
         }
 
-        RenderSystem.enableDepthTest();
-        RenderSystem.disableBlend();
     }
 
     public void setSelected(boolean selected) {

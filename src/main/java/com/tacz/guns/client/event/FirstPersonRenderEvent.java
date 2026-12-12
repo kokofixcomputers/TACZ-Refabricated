@@ -5,10 +5,9 @@ import com.tacz.guns.api.client.animation.statemachine.AnimationStateMachine;
 import com.tacz.guns.api.client.other.KeepingItemRenderer;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.client.renderer.item.AnimateGeoItemRenderer;
-import com.tacz.guns.compat.iris.IrisCompat;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
+import com.github.mcmodderanchor.simplebedrockmodel.v1.client.renderer.GeoItemRenderers;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionHand;
@@ -18,6 +17,40 @@ import net.minecraft.world.item.ItemStack;
 @Environment(EnvType.CLIENT)
 public class FirstPersonRenderEvent {
     private static AnimationStateMachine<?> lastStateMachine = null;
+
+    /**
+     * 26.x: called from the first-person hands mixin instead of RenderHandEvent.
+     * @return true if the vanilla hand/item rendering must be skipped
+     */
+    public static boolean renderHand(InteractionHand hand, ItemStack stack, com.mojang.blaze3d.vertex.PoseStack poseStack,
+                                     com.github.mcmodderanchor.simplebedrockmodel.v1.client.render.SbmBufferSource buffer,
+                                     int packedLight, float partialTick) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null) {
+            return false;
+        }
+        if (hand == InteractionHand.OFF_HAND) {
+            ItemStack current = KeepingItemRenderer.getRenderer().getCurrentItem();
+            return current.getItem() instanceof IGun || stack.getItem() instanceof IGun;
+        }
+        ItemDisplayContext transformType = ItemDisplayContext.FIRST_PERSON_RIGHT_HAND;
+        if (GeoItemRenderers.get(stack.getItem()) instanceof AnimateGeoItemRenderer<?, ?> renderer) {
+            AnimationStateMachine<?> machine = renderer.getStateMachine(stack);
+            if (machine != lastStateMachine) {
+                if (lastStateMachine != null && lastStateMachine.isInitialized()) {
+                    lastStateMachine.exit();
+                }
+                lastStateMachine = machine;
+            }
+            boolean flag = ItemStack.matches(player.getMainHandItem(), stack);
+            if (flag && renderer.needReInit(stack)) {
+                renderer.tryInit(stack, player, partialTick);
+            }
+            renderer.renderFirstPerson(player, stack, transformType, poseStack, buffer, packedLight, partialTick);
+            return true;
+        }
+        return false;
+    }
 
     public static void onRenderHand(RenderHandEvent event) {
         LocalPlayer player = Minecraft.getInstance().player;
@@ -43,7 +76,7 @@ public class FirstPersonRenderEvent {
         }
 
         // 渲染相关内容整理到物品的IClientItemExtensions了，这个接口有待进一步抽象
-        if (BuiltinItemRendererRegistry.INSTANCE.get(stack.getItem()) instanceof AnimateGeoItemRenderer<?, ?> renderer) {
+        if (GeoItemRenderers.get(stack.getItem()) instanceof AnimateGeoItemRenderer<?, ?> renderer) {
             // 如果旧的状态机已经不再使用且未正常退出，使其静默退出
             AnimationStateMachine<?> machine = renderer.getStateMachine(stack);
             if (machine != lastStateMachine) {
@@ -59,7 +92,6 @@ public class FirstPersonRenderEvent {
             }
 
 			// 防止内存泄漏
-			IrisCompat.endBatch(Minecraft.getInstance().renderBuffers().bufferSource());
 
             renderer.renderFirstPerson(player, stack, transformType, event.getPoseStack(), event.getMultiBufferSource(),
                     event.getPackedLight(), event.getPartialTick());

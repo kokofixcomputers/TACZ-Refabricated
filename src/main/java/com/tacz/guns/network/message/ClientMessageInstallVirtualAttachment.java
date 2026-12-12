@@ -12,14 +12,14 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
 public class ClientMessageInstallVirtualAttachment implements CustomPacketPayload {
     public static final CustomPacketPayload.Type<ClientMessageInstallVirtualAttachment> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("tacz", "client_message_install_virtual_attachment"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("tacz", "client_message_install_virtual_attachment"));
     public static final StreamCodec<RegistryFriendlyByteBuf, ClientMessageInstallVirtualAttachment> STREAM_CODEC =
             StreamCodec.of((buf, message) -> encode(message, buf), ClientMessageInstallVirtualAttachment::decode);
 
@@ -30,9 +30,9 @@ public class ClientMessageInstallVirtualAttachment implements CustomPacketPayloa
 
     private final int gunSlotIndex;
     private final AttachmentType attachmentType;
-    private final ResourceLocation attachmentId;
+    private final Identifier attachmentId;
 
-    public ClientMessageInstallVirtualAttachment(int gunSlotIndex, AttachmentType attachmentType, ResourceLocation attachmentId) {
+    public ClientMessageInstallVirtualAttachment(int gunSlotIndex, AttachmentType attachmentType, Identifier attachmentId) {
         this.gunSlotIndex = gunSlotIndex;
         this.attachmentType = attachmentType;
         this.attachmentId = attachmentId;
@@ -41,11 +41,11 @@ public class ClientMessageInstallVirtualAttachment implements CustomPacketPayloa
     public static void encode(ClientMessageInstallVirtualAttachment message, RegistryFriendlyByteBuf buf) {
         buf.writeInt(message.gunSlotIndex);
         buf.writeEnum(message.attachmentType);
-        buf.writeResourceLocation(message.attachmentId);
+        buf.writeIdentifier(message.attachmentId);
     }
 
     public static ClientMessageInstallVirtualAttachment decode(RegistryFriendlyByteBuf buf) {
-        return new ClientMessageInstallVirtualAttachment(buf.readInt(), buf.readEnum(AttachmentType.class), buf.readResourceLocation());
+        return new ClientMessageInstallVirtualAttachment(buf.readInt(), buf.readEnum(AttachmentType.class), buf.readIdentifier());
     }
 
     public static void handle(ClientMessageInstallVirtualAttachment message, ServerPlayNetworking.Context context) {

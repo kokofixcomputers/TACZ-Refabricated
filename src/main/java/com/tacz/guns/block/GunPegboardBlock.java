@@ -12,7 +12,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -27,7 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -42,11 +42,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class GunPegboardBlock extends BaseEntityBlock {
-    public static final MapCodec<GunPegboardBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            Codec.BOOL.fieldOf("glowing").forGetter((GunPegboardBlock block) -> block.glowing),
-            propertiesCodec()).apply(instance, GunPegboardBlock::new));
 
-    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty DYED = BooleanProperty.create("dyed");
     public static final EnumProperty<PegboardShape> SHAPE = EnumProperty.create("shape", PegboardShape.class);
     private static final VoxelShape NORTH_SHAPE = Block.box(0, 0, 13, 16, 16, 16);
@@ -60,8 +57,8 @@ public class GunPegboardBlock extends BaseEntityBlock {
     }
 
     public GunPegboardBlock(boolean glowing) {
-        this(glowing, Properties.of().mapColor(MapColor.METAL).sound(SoundType.METAL)
-                .strength(5.0F, 6.0F).noOcclusion().lightLevel(state -> glowing ? 10 : 0).pushReaction(PushReaction.DESTROY));
+        this(glowing, com.tacz.guns.init.ModProps.block().mapColor(MapColor.METAL).sound(SoundType.METAL)
+                .strength(5.0F, 6.0F).noOcclusion().lightLevel(state -> glowing ? 10 : 0).pushReaction(PushReaction.POPPED));
     }
 
     public GunPegboardBlock(boolean glowing, Properties properties) {
@@ -74,10 +71,6 @@ public class GunPegboardBlock extends BaseEntityBlock {
         return glowing;
     }
 
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
-    }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
@@ -140,7 +133,7 @@ public class GunPegboardBlock extends BaseEntityBlock {
     }
 
     @Override
-    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+    protected BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level, net.minecraft.world.level.ScheduledTickAccess ticks, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, net.minecraft.util.RandomSource random) {
         return state.setValue(SHAPE, getConnectedShape(state, level, pos));
     }
 
@@ -161,16 +154,9 @@ public class GunPegboardBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level,
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level,
                                               BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        InteractionResult result = interact(state, level, pos, player, hand, hit);
-        return switch (result) {
-            case SUCCESS, SUCCESS_NO_ITEM_USED -> ItemInteractionResult.SUCCESS;
-            case CONSUME -> ItemInteractionResult.CONSUME;
-            case CONSUME_PARTIAL -> ItemInteractionResult.CONSUME_PARTIAL;
-            case FAIL -> ItemInteractionResult.FAIL;
-            default -> ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        };
+        return interact(state, level, pos, player, hand, hit);
     }
 
     @Override
@@ -240,37 +226,15 @@ public class GunPegboardBlock extends BaseEntityBlock {
         return getShape(state, level, pos, context);
     }
 
-    @Override
-    public void onRemove(BlockState oldState, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!oldState.is(newState.getBlock())) {
-            BlockEntity blockEntity = level.getBlockEntity(pos);
-            if (blockEntity instanceof GunPegboardBlockEntity pegboard) {
-                pegboard.dropAllItems();
-            }
-        }
-        super.onRemove(oldState, level, pos, newState, movedByPiston);
-    }
 
     @Override
     public RenderShape getRenderShape(BlockState state) {
         return RenderShape.MODEL;
     }
 
-    @Override
-    public List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
-        List<ItemStack> drops = super.getDrops(state, builder);
-        if (builder.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof GunPegboardBlockEntity pegboard) {
-            for (ItemStack drop : drops) {
-                if (drop.is(asItem()) && pegboard.getColor() >= 0 && !pegboard.hasInheritedColor()) {
-                    GunPegboardItem.setColor(drop, pegboard.getColor());
-                }
-            }
-        }
-        return drops;
-    }
 
     @Override
-    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
         ItemStack stack = new ItemStack(asItem());
         if (level.getBlockEntity(pos) instanceof GunPegboardBlockEntity pegboard && pegboard.getColor() >= 0) {
             GunPegboardItem.setColor(stack, pegboard.getColor());

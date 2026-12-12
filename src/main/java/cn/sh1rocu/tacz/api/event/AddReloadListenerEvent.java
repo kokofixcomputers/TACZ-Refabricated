@@ -5,7 +5,7 @@ import com.tacz.guns.GunMod;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.server.ReloadableServerResources;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -19,7 +19,7 @@ import java.util.concurrent.Executor;
 public class AddReloadListenerEvent extends BaseEvent {
     private final List<PreparableReloadListener> listeners = new ArrayList<>();
     private final ReloadableServerResources serverResources;
-    private final RegistryAccess registryAccess;
+    private final HolderLookup.Provider registryAccess;
 
     public static Event<Callback> CALLBACK = EventFactory.createArrayBacked(Callback.class, callbacks -> ((event) -> {
         for (Callback e : callbacks) {
@@ -31,7 +31,7 @@ public class AddReloadListenerEvent extends BaseEvent {
         void post(AddReloadListenerEvent event);
     }
 
-    public AddReloadListenerEvent(ReloadableServerResources serverResources, RegistryAccess registryAccess) {
+    public AddReloadListenerEvent(ReloadableServerResources serverResources, HolderLookup.Provider registryAccess) {
         this.serverResources = serverResources;
         this.registryAccess = registryAccess;
     }
@@ -40,7 +40,7 @@ public class AddReloadListenerEvent extends BaseEvent {
         return serverResources;
     }
 
-    public RegistryAccess getRegistryAccess() {
+    public HolderLookup.Provider getRegistryAccess() {
         return registryAccess;
     }
 
@@ -60,9 +60,19 @@ public class AddReloadListenerEvent extends BaseEvent {
         }
 
         @Override
-        public CompletableFuture<Void> reload(final PreparationBarrier stage, final ResourceManager resourceManager, final ProfilerFiller preparationsProfiler, final ProfilerFiller reloadProfiler, final Executor backgroundExecutor, final Executor gameExecutor) {
+        public void prepareSharedState(final SharedState currentReload) {
+            wrapped.prepareSharedState(currentReload);
+        }
+
+        @Override
+        public String getName() {
+            return wrapped.getName();
+        }
+
+        @Override
+        public CompletableFuture<Void> reload(final SharedState currentReload, final Executor taskExecutor, final PreparationBarrier preparationBarrier, final Executor reloadExecutor) {
             if (FabricLoader.getInstance().isModLoaded(GunMod.MOD_ID))
-                return wrapped.reload(stage, resourceManager, preparationsProfiler, reloadProfiler, backgroundExecutor, gameExecutor);
+                return wrapped.reload(currentReload, taskExecutor, preparationBarrier, reloadExecutor);
             else
                 return CompletableFuture.completedFuture(null);
         }

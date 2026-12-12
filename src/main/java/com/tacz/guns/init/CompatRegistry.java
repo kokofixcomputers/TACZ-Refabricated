@@ -1,7 +1,5 @@
 package com.tacz.guns.init;
 
-import com.tacz.guns.compat.carryon.BlackList;
-import com.tacz.guns.compat.iris.IrisCompat;
 import net.fabricmc.loader.api.FabricLoader;
 
 public class CompatRegistry {
@@ -10,8 +8,7 @@ public class CompatRegistry {
     public static final String CARRY_ON_ID = "carryon";
 
     public static void onEnqueue() {
-        checkModLoad(IRIS, IrisCompat::initCompat);
-        checkModLoad(CARRY_ON_ID, BlackList::addBlackList);
+        // STAGE1: Iris / Carry On compat re-enabled in the compat stage
     }
 
     public static void checkModLoad(String modId, Runnable runnable) {

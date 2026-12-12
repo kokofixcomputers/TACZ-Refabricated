@@ -4,7 +4,7 @@ import com.tacz.guns.GunMod;
 import com.tacz.guns.config.common.AmmoConfig;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -42,7 +42,7 @@ public final class AmmoBlockConfigRead {
             String value = entry.trim();
             boolean isTag = value.startsWith("#");
             String name = isTag ? value.substring(1) : value;
-            ResourceLocation id = name.isEmpty() ? null : ResourceLocation.tryParse(name);
+            Identifier id = name.isEmpty() ? null : Identifier.tryParse(name);
             if (id == null) {
                 GunMod.LOGGER.warn("Ignoring invalid block ID or tag '{}' in ammo.{}", entry, configName);
                 continue;
@@ -51,7 +51,7 @@ public final class AmmoBlockConfigRead {
                 // 配置加载时 tag 尚未绑定，缓存 TagKey 可随数据包重载自动匹配新内容。
                 tags.add(TagKey.create(Registries.BLOCK, id));
             } else if (BuiltInRegistries.BLOCK.containsKey(id)) {
-                blocks.add(BuiltInRegistries.BLOCK.get(id));
+                blocks.add(BuiltInRegistries.BLOCK.getValue(id));
             } else {
                 GunMod.LOGGER.warn("Ignoring unknown block ID '{}' in ammo.{}", entry, configName);
             }

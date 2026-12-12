@@ -1,21 +1,19 @@
 package com.tacz.guns.client.model.functional;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
 import com.tacz.guns.client.model.IFunctionalRenderer;
+import com.tacz.guns.client.renderer.TaczRenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import com.tacz.guns.client.model.bedrock.BedrockModel;
 import com.tacz.guns.client.resource.pojo.display.gun.RangefinderManager;
 import com.tacz.guns.client.util.FirstPersonRenderMath;
 import com.tacz.guns.util.RenderHelper;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderStateShard;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.util.LightCoordsUtil;
+import com.github.mcmodderanchor.simplebedrockmodel.v1.client.render.SbmBufferSource;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import org.joml.Matrix3f;
@@ -26,7 +24,7 @@ public class RangefinderImpactPredictionRender implements IFunctionalRenderer {
     private static final float FALLBACK_MODEL_PROJECTION_HALF_HEIGHT = 80.0f;
     private static final float HALF_SIZE = 3.0f;
     private static final float LINE_WIDTH = 1.0f;
-    private static final int FULL_BRIGHT = LightTexture.pack(15, 15);
+    private static final int FULL_BRIGHT = LightCoordsUtil.pack(15, 15);
 
     private final BedrockModel bedrockModel;
 
@@ -40,12 +38,12 @@ public class RangefinderImpactPredictionRender implements IFunctionalRenderer {
     }
 
     @Override
-    public void render(PoseStack poseStack, VertexConsumer vertexBuffer, ItemDisplayContext transformType, int light, int overlay, MultiBufferSource bufferSource) {
+    public void render(PoseStack poseStack, VertexConsumer vertexBuffer, ItemDisplayContext transformType, int light, int overlay, SbmBufferSource bufferSource) {
         if (!transformType.firstPerson() || !RangefinderManager.shouldRenderImpactPrediction()) {
             return;
         }
 
-        poseStack.mulPose(Axis.ZP.rotationDegrees(180.0f));
+        poseStack.rotate(Axis.ZP.rotationDegrees(180.0f));
         Matrix3f normal = new Matrix3f(poseStack.last().normal());
         Matrix4f pose = new Matrix4f(poseStack.last().pose());
 
@@ -76,10 +74,17 @@ public class RangefinderImpactPredictionRender implements IFunctionalRenderer {
         return Mth.clamp((targetY - originY) / pixelsPerLocalY, -1000.0f, 1000.0f);
     }
 
+    // STAGE2: approximates the hand projection with the world FOV (old code read RenderSystem's current matrix).
+    private static Matrix4f handProjection() {
+        Minecraft mc = Minecraft.getInstance();
+        float aspect = (float) mc.getWindow().getWidth() / (float) mc.getWindow().getHeight();
+        return new Matrix4f().perspective((float) Math.toRadians(mc.options.fov().get()), aspect, 0.05f, 512f);
+    }
+
     private static float projectGuiY(Matrix4f pose, float localY) {
         int height = Minecraft.getInstance().getWindow().getGuiScaledHeight();
-        float ndcY = FirstPersonRenderMath.projectNdcY(RenderSystem.getProjectionMatrix(),
-                RenderSystem.getModelViewMatrix(), pose, localY);
+        float ndcY = FirstPersonRenderMath.projectNdcY(handProjection(),
+                com.mojang.blaze3d.systems.RenderSystem.getModelViewStack(), pose, localY);
         return (1.0f - ndcY) * height / 2.0f;
     }
 
@@ -103,37 +108,15 @@ public class RangefinderImpactPredictionRender implements IFunctionalRenderer {
 
     private static void quad(VertexConsumer consumer, Matrix4f pose, float minX, float minY, float maxX, float maxY,
                              int r, int g, int b, int a) {
-        consumer.addVertex(pose, minX, minY, 0.0f).setColor(r, g, b, a).setUv(0.0f, 0.0f).setLight(FULL_BRIGHT);
-        consumer.addVertex(pose, minX, maxY, 0.0f).setColor(r, g, b, a).setUv(0.0f, 1.0f).setLight(FULL_BRIGHT);
-        consumer.addVertex(pose, maxX, maxY, 0.0f).setColor(r, g, b, a).setUv(1.0f, 1.0f).setLight(FULL_BRIGHT);
-        consumer.addVertex(pose, maxX, minY, 0.0f).setColor(r, g, b, a).setUv(1.0f, 0.0f).setLight(FULL_BRIGHT);
+        consumer.addVertex(pose, minX, minY, 0.0f).setColor(r, g, b, a).setUv(0.0f, 0.0f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(0, 1, 0);
+        consumer.addVertex(pose, minX, maxY, 0.0f).setColor(r, g, b, a).setUv(0.0f, 1.0f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(0, 1, 0);
+        consumer.addVertex(pose, maxX, maxY, 0.0f).setColor(r, g, b, a).setUv(1.0f, 1.0f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(0, 1, 0);
+        consumer.addVertex(pose, maxX, minY, 0.0f).setColor(r, g, b, a).setUv(1.0f, 0.0f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(0, 1, 0);
     }
 
-    private static class ImpactPredictionRenderState extends RenderStateShard {
-        private static final RenderType BOX = RenderType.create(
-                "tacz_rangefinder_impact_prediction",
-                DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP,
-                VertexFormat.Mode.QUADS,
-                256,
-                true,
-                true,
-                RenderType.CompositeState.builder()
-                        .setShaderState(POSITION_COLOR_TEX_LIGHTMAP_SHADER)
-                        .setLayeringState(VIEW_OFFSET_Z_LAYERING)
-                        .setTransparencyState(BeamRenderer.LaserBeamRenderState.LIGHTNING_ADDITIVE_TRANSPARENCY)
-                        .setOutputState(ITEM_ENTITY_TARGET)
-                        .setLightmapState(LIGHTMAP)
-                        .setWriteMaskState(COLOR_DEPTH_WRITE)
-                        .setCullState(NO_CULL)
-                        .setTextureState(new TextureStateShard(BeamRenderer.LASER_BEAM_TEXTURE, false, false))
-                        .createCompositeState(false));
-
-        private ImpactPredictionRenderState(String name, Runnable setupState, Runnable clearState) {
-            super(name, setupState, clearState);
-        }
-
+    private static class ImpactPredictionRenderState {
         private static RenderType getBox() {
-            return BOX;
+            return TaczRenderTypes.LASER_BEAM;
         }
     }
 }

@@ -14,7 +14,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -32,8 +32,8 @@ public class ClientHitMark {
         LocalPlayer player = Minecraft.getInstance().player;
         Entity hurtEntity = event.getHurtEntity();
         if (player != null && player.equals(attacker) && hurtEntity != null) {
-            ResourceLocation gunId = event.getGunId();
-            ResourceLocation gunDisplayId = event.getGunDisplayId();
+            Identifier gunId = event.getGunId();
+            Identifier gunDisplayId = event.getGunDisplayId();
             RenderCrosshairEvent.markHitTimestamp();
             if (event.isHeadShot()) {
                 RenderCrosshairEvent.markHeadShotTimestamp();
@@ -49,7 +49,7 @@ public class ClientHitMark {
                     damageAmount = event.getAmount();
                 }
                 float distance = player.distanceTo(event.getHurtEntity());
-                player.displayClientMessage(Component.translatable("message.tacz.target_minecart.hit", String.format("%.1f", damageAmount), String.format("%.2f", distance)), true);
+                player.sendOverlayMessage(Component.translatable("message.tacz.target_minecart.hit", String.format("%.1f", damageAmount), String.format("%.2f", distance)));
 
                 lastHitTimestamp = GunTime.nowMillis();
             }

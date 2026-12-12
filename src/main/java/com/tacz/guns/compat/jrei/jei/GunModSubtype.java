@@ -14,8 +14,7 @@ public class GunModSubtype {
                 return getLegacyStringSubtypeInfo(stack, uidContext);
             }
 
-            @Override
-            public String getLegacyStringSubtypeInfo(ItemStack stack, UidContext uidContext) {
+                        private String getLegacyStringSubtypeInfo(ItemStack stack, UidContext uidContext) {
                 if (stack.getItem() instanceof IAmmo iAmmo) {
                     return iAmmo.getAmmoId(stack).toString();
                 }
@@ -31,8 +30,7 @@ public class GunModSubtype {
                 return getLegacyStringSubtypeInfo(stack, uidContext);
             }
 
-            @Override
-            public String getLegacyStringSubtypeInfo(ItemStack stack, UidContext uidContext) {
+                        private String getLegacyStringSubtypeInfo(ItemStack stack, UidContext uidContext) {
                 if (stack.getItem() instanceof IGun iGun) {
                     return iGun.getGunId(stack).toString();
                 }
@@ -48,8 +46,7 @@ public class GunModSubtype {
                 return getLegacyStringSubtypeInfo(stack, uidContext);
             }
 
-            @Override
-            public String getLegacyStringSubtypeInfo(ItemStack stack, UidContext uidContext) {
+                        private String getLegacyStringSubtypeInfo(ItemStack stack, UidContext uidContext) {
                 if (stack.getItem() instanceof IAttachment iAttachment) {
                     return iAttachment.getAttachmentId(stack).toString();
                 }
@@ -65,8 +62,7 @@ public class GunModSubtype {
                 return getLegacyStringSubtypeInfo(stack, uidContext);
             }
 
-            @Override
-            public String getLegacyStringSubtypeInfo(ItemStack stack, UidContext uidContext) {
+                        private String getLegacyStringSubtypeInfo(ItemStack stack, UidContext uidContext) {
                 if (stack.getItem() instanceof IBlock iBlock) {
                     return iBlock.getBlockId(stack).toString();
                 }
@@ -82,8 +78,7 @@ public class GunModSubtype {
                 return getLegacyStringSubtypeInfo(stack, uidContext);
             }
 
-            @Override
-            public String getLegacyStringSubtypeInfo(ItemStack stack, UidContext uidContext) {
+                        private String getLegacyStringSubtypeInfo(ItemStack stack, UidContext uidContext) {
                 if (stack.getItem() instanceof IAmmoBox iAmmoBox) {
                     if (iAmmoBox.isAllTypeCreative(stack)) {
                         return "all_type_creative";

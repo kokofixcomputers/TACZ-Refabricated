@@ -1,3 +1,15 @@
+## Minecraft 26.3 port (branch `26.3`)
+
+This build needs the model library's `26.3` branch checked out next to it, in a folder named `sbm`:
+
+```bash
+git clone -b 26.3 https://github.com/kokofixcomputers/TACZ-Refabricated tacz
+git clone -b 26.3 https://github.com/kokofixcomputers/SimpleBedrockModel-Fabric sbm
+cd tacz && ./gradlew build -x test
+```
+
+See `PORTING_STATUS.md` for what works and what is still missing.
+
 ## Timeless and Classics Zero: Refabricated
 
 This mod is an unofficial Fabric port of [TaCZ](https://github.com/MCModderAnchor/TACZ).

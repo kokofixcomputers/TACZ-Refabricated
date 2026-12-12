@@ -4,7 +4,9 @@
     "id": "tacz:workbench_c",
     "count": 1,
     "components": {
-      "minecraft:custom_data": "{BlockId:\"tacz:attachment_workbench\"}"
+      "minecraft:custom_data": {
+        "BlockId": "tacz:attachment_workbench"
+      }
     }
   },
   "pattern": [
@@ -13,17 +15,9 @@
     "IBI"
   ],
   "key": {
-    "G": {
-      "tag": "c:glass_blocks"
-    },
-    "I": {
-      "tag": "c:ingots/iron"
-    },
-    "C": {
-      "item": "minecraft:redstone_torch"
-    },
-    "B": {
-      "item": "minecraft:chest"
-    }
+    "G": "#c:glass_blocks",
+    "I": "#c:ingots/iron",
+    "C": "minecraft:redstone_torch",
+    "B": "minecraft:chest"
   }
 }

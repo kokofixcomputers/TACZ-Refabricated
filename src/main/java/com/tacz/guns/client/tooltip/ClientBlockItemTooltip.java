@@ -7,13 +7,13 @@ import com.tacz.guns.client.resource.pojo.PackInfo;
 import com.tacz.guns.inventory.tooltip.BlockItemTooltip;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.github.mcmodderanchor.simplebedrockmodel.v1.client.render.SbmBufferSource;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 
@@ -21,7 +21,7 @@ import java.util.Arrays;
 import java.util.List;
 
 public class ClientBlockItemTooltip implements ClientTooltipComponent {
-    private final ResourceLocation blockId;
+    private final Identifier blockId;
     private final List<Component> components = Lists.newArrayList();
     private @Nullable MutableComponent packInfo;
 
@@ -40,7 +40,7 @@ public class ClientBlockItemTooltip implements ClientTooltipComponent {
 
 
     @Override
-    public int getHeight() {
+    public int getHeight(Font font) {
         return components.size() * 10 + (packInfo != null ? 16 : 0);
     }
 
@@ -55,20 +55,20 @@ public class ClientBlockItemTooltip implements ClientTooltipComponent {
     }
 
     @Override
-    public void renderText(Font font, int pX, int pY, Matrix4f matrix4f, MultiBufferSource.BufferSource bufferSource) {
+    public void extractText(GuiGraphicsExtractor g__, Font font, int pX, int pY) {
         int yOffset = pY;
         for (Component component : this.components) {
-            font.drawInBatch(component, pX, yOffset, 0xffaa00, false, matrix4f, bufferSource, Font.DisplayMode.NORMAL, 0, 0xF000F0);
+            g__.text(font, component, pX, yOffset, (0xFF000000 | 0xffaa00), false);
             yOffset += 10;
         }
         // 枪包名
         if (packInfo != null) {
-            font.drawInBatch(this.packInfo, pX, yOffset + 6, 0xffffff, false, matrix4f, bufferSource, Font.DisplayMode.NORMAL, 0, 0xF000F0);
+            g__.text(font, this.packInfo, pX, yOffset + 6, (0xFF000000 | 0xffffff), false);
         }
     }
 
     @Override
-    public void renderImage(Font font, int mouseX, int mouseY, GuiGraphics gui) {
+    public void extractImage(Font font, int mouseX, int mouseY, int w__, int h__, GuiGraphicsExtractor gui) {
     }
 
     private void addText() {

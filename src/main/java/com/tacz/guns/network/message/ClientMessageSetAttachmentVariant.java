@@ -11,7 +11,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -19,7 +19,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class ClientMessageSetAttachmentVariant implements CustomPacketPayload {
     public static final CustomPacketPayload.Type<ClientMessageSetAttachmentVariant> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("tacz", "client_message_set_attachment_variant"));
+            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("tacz", "client_message_set_attachment_variant"));
     public static final StreamCodec<RegistryFriendlyByteBuf, ClientMessageSetAttachmentVariant> STREAM_CODEC =
             StreamCodec.of((buf, message) -> encode(message, buf), ClientMessageSetAttachmentVariant::decode);
 
@@ -31,9 +31,9 @@ public class ClientMessageSetAttachmentVariant implements CustomPacketPayload {
     private final int gunSlotIndex;
     private final AttachmentType attachmentType;
     @Nullable
-    private final ResourceLocation variantId;
+    private final Identifier variantId;
 
-    public ClientMessageSetAttachmentVariant(int gunSlotIndex, AttachmentType attachmentType, @Nullable ResourceLocation variantId) {
+    public ClientMessageSetAttachmentVariant(int gunSlotIndex, AttachmentType attachmentType, @Nullable Identifier variantId) {
         this.gunSlotIndex = gunSlotIndex;
         this.attachmentType = attachmentType;
         this.variantId = variantId;
@@ -44,14 +44,14 @@ public class ClientMessageSetAttachmentVariant implements CustomPacketPayload {
         buf.writeEnum(message.attachmentType);
         buf.writeBoolean(message.variantId != null);
         if (message.variantId != null) {
-            buf.writeResourceLocation(message.variantId);
+            buf.writeIdentifier(message.variantId);
         }
     }
 
     public static ClientMessageSetAttachmentVariant decode(RegistryFriendlyByteBuf buf) {
         int gunSlotIndex = buf.readInt();
         AttachmentType attachmentType = buf.readEnum(AttachmentType.class);
-        ResourceLocation variantId = buf.readBoolean() ? buf.readResourceLocation() : null;
+        Identifier variantId = buf.readBoolean() ? buf.readIdentifier() : null;
         return new ClientMessageSetAttachmentVariant(gunSlotIndex, attachmentType, variantId);
     }
 
@@ -75,7 +75,7 @@ public class ClientMessageSetAttachmentVariant implements CustomPacketPayload {
             return;
         }
         ItemStack beforeRefit = gunItem.copy();
-        ResourceLocation attachmentId = attachment.getAttachmentId(attachmentItem);
+        Identifier attachmentId = attachment.getAttachmentId(attachmentItem);
         if (message.variantId == null) {
             VariantHelper.removeVariant(attachmentItem);
         } else {

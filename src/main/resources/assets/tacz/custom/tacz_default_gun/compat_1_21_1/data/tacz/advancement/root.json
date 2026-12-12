@@ -10,7 +10,7 @@
     "description": {
       "translate": "advancement.tacz.root.description"
     },
-    "background": "tacz:textures/block/uv/pegboard_background.png",
+    "background": "tacz:block/uv/pegboard_background",
     "frame": "task",
     "show_toast": false,
     "announce_to_chat": false

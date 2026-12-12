@@ -23,20 +23,28 @@
       "trigger": "minecraft:player_killed_entity",
       "conditions": {
         "player": {
-          "equipment": {
-            "mainhand": {
-              "items": [
-                "tacz:modern_kinetic_gun"
-              ],
-              "predicates": {
-                "minecraft:custom_data": "{GunId:\"tacz:rpg7\"}"
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "mainhand": {
+                "items": [
+                  "tacz:modern_kinetic_gun"
+                ],
+                "predicates": {
+                  "minecraft:custom_data": "{GunId:\"tacz:rpg7\"}"
+                }
               }
-            }
-          },
-          "nbt": "{FallFlying: 1b}"
+            },
+            "minecraft:nbt": "{FallFlying: 1b}"
+          }
         },
         "entity": {
-          "type": "minecraft:phantom"
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "minecraft:phantom"
+          }
         }
       }
     }

@@ -23,14 +23,23 @@ public enum GunTooltipPart {
 
     public static int getHideFlags(ItemStack stack) {
         CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        if (tag.contains("HideFlags", Tag.TAG_ANY_NUMERIC)) {
-            return tag.getInt("HideFlags");
+        if (tag.contains("HideFlags")) {
+            return tag.getIntOr("HideFlags", 0);
         }
         return /*stack.getItem().getDefaultTooltipHideFlags(stack)*/ 0;
     }
 
     public static void setHideFlags(ItemStack stack, int mask) {
-        if ((mask & 1) == 1) stack.set(DataComponents.HIDE_TOOLTIP, Unit.INSTANCE);
-        if ((mask & 2) == 2) stack.set(DataComponents.HIDE_ADDITIONAL_TOOLTIP, Unit.INSTANCE);
+        boolean hideAll = (mask & 1) == 1;
+        java.util.LinkedHashSet<net.minecraft.core.component.DataComponentType<?>> hidden = new java.util.LinkedHashSet<>();
+        // "additional tooltip" in 1.21.1 covered the data components' own lines; hide the ones TACZ items carry.
+        if ((mask & 2) == 2) {
+            hidden.add(DataComponents.ATTRIBUTE_MODIFIERS);
+            hidden.add(DataComponents.ENCHANTMENTS);
+            hidden.add(DataComponents.UNBREAKABLE);
+        }
+        if (hideAll || !hidden.isEmpty()) {
+            stack.set(DataComponents.TOOLTIP_DISPLAY, new net.minecraft.world.item.component.TooltipDisplay(hideAll, hidden));
+        }
     }
 }

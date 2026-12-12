@@ -1,8 +1,9 @@
 package com.tacz.guns.client.renderer.block;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.github.mcmodderanchor.simplebedrockmodel.v2.client.mesh.capture.GeometryCollector;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.item.IAttachment;
 import com.tacz.guns.api.item.IGun;
@@ -15,9 +16,9 @@ import com.tacz.guns.client.resource.index.ClientAttachmentIndex;
 import com.tacz.guns.client.resource.index.ClientAttachmentVariantIndex;
 import com.tacz.guns.client.resource.index.ClientSlotAdapterIndex;
 import com.tacz.guns.util.SlotAdapterHelper;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Vector3f;
@@ -29,7 +30,7 @@ public class DisplayGunGeometry {
 
     @FunctionalInterface
     public interface AttachmentModelVisitor {
-        void accept(ExternalGunModel model, ResourceLocation texture, ItemStack stack, PoseStack pose);
+        void accept(ExternalGunModel model, Identifier texture, ItemStack stack, PoseStack pose);
     }
 
     public static EnumMap<AttachmentType, ClientAttachmentIndex> resolveAttachments(IGun gun, ItemStack stack) {
@@ -40,7 +41,7 @@ public class DisplayGunGeometry {
             if (attachment.isEmpty()) continue;
             IAttachment item = IAttachment.getIAttachmentOrNull(attachment);
             if (item == null) continue;
-            ResourceLocation id = item.getAttachmentId(attachment);
+            Identifier id = item.getAttachmentId(attachment);
             ClientAttachmentIndex index = TimelessAPI.getClientAttachmentIndex(id).orElse(null);
             if (index == null) return null;
             indexes.put(type, index);
@@ -121,7 +122,7 @@ public class DisplayGunGeometry {
             ItemStack attached = effectiveAttachment(gun, gunStack, type);
             IAttachment attachmentItem = IAttachment.getIAttachmentOrNull(attached);
             if (attachmentItem == null) continue;
-            ResourceLocation attachmentId = attachmentItem.getAttachmentId(attached);
+            Identifier attachmentId = attachmentItem.getAttachmentId(attached);
             int position = instance.attachmentPosition(type);
             // LOD 模型可能省略挂点；旧渲染路径此时也不会绘制该配件。
             if (position < 0) continue;
@@ -130,7 +131,7 @@ public class DisplayGunGeometry {
             attachmentPose.last().normal().mul(pose.last().normal());
             SbmGunTransforms.applyBonePivot(attachmentPose, instance, position);
 
-            ResourceLocation adapterId = SlotAdapterHelper.getEffectiveSlotAdapter(gunStack, type, attachmentId);
+            Identifier adapterId = SlotAdapterHelper.getEffectiveSlotAdapter(gunStack, type, attachmentId);
             ClientSlotAdapterIndex adapter = adapterId == null ? null
                     : TimelessAPI.getClientSlotAdapterIndex(adapterId).orElse(null);
             if (adapter != null) {
@@ -145,7 +146,7 @@ public class DisplayGunGeometry {
             }
 
             ExternalGunModel attachment = index.getExternalModel();
-            ResourceLocation attachmentTexture = index.getModelTexture();
+            Identifier attachmentTexture = index.getModelTexture();
             if (variant != null && variant.isReplaceMode()
                     && variant.getAttachmentModel() != null && variant.getModelTexture() != null) {
                 attachment = variant.getExternalModel();
@@ -161,7 +162,7 @@ public class DisplayGunGeometry {
         }
     }
 
-    private static void visitOptionalModel(ExternalGunModel model, ResourceLocation texture, ItemStack stack,
+    private static void visitOptionalModel(ExternalGunModel model, Identifier texture, ItemStack stack,
                                            PoseStack pose, AttachmentModelVisitor visitor) {
         if (model == null || texture == null) return;
         visitor.accept(model, texture, stack, pose);
@@ -175,8 +176,8 @@ public class DisplayGunGeometry {
     }
 
     public static void renderModel(ExternalGunModel external, DisplayGunModelInstance instance, PoseStack pose,
-                                    ResourceLocation texture, GeometryCollector collector) {
-        var buffer = collector.buffer(RenderType.entityCutout(texture),
+                                    Identifier texture, GeometryCollector collector) {
+        var buffer = collector.buffer(RenderTypes.entityCutout(texture),
                 DisplayGunRenderType.emissive(texture), VertexFormat.Mode.QUADS);
         external.model().renderBoneTree(instance, pose, buffer, 0, OverlayTexture.NO_OVERLAY,
                 1, 1, 1, 1, true, true);

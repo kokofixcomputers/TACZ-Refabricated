@@ -11,8 +11,8 @@ import com.tacz.guns.config.client.RenderConfig;
 import com.tacz.guns.config.util.GunPegboardItemConfigRead;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.util.LightCoordsUtil;
+import com.github.mcmodderanchor.simplebedrockmodel.v1.client.render.SbmBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -26,7 +26,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-public class GunPegboardRenderer implements BlockEntityRenderer<GunPegboardBlockEntity> {
+public class GunPegboardRenderer extends TaczBlockEntityRenderer<GunPegboardBlockEntity> {
     private static final double ITEM_FRAME_ITEM_OFFSET = 0.4375D - 3.0D / 16.0D;
     private static final float PREVIEW_ALPHA = 0.65F;
 
@@ -34,14 +34,11 @@ public class GunPegboardRenderer implements BlockEntityRenderer<GunPegboardBlock
     }
 
     @Override
-    public void render(GunPegboardBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
-        var movingDisplay = DisplayGunMeshGroup.movingDisplay(blockEntity, partialTick, packedLight, packedOverlay);
+    public void render(GunPegboardBlockEntity blockEntity, float partialTick, PoseStack poseStack, SbmBufferSource buffer, int packedLight, int packedOverlay) {
+        // STAGE2: DisplayGunMeshGroup (SBM mesh fast path) not ported.
         for (int slot = 0; slot < GunPegboardBlockEntity.SLOT_COUNT; slot++) {
             ItemStack stack = blockEntity.getItem(slot);
             if (stack.isEmpty()) {
-                continue;
-            }
-            if (DisplayGunMeshGroup.tryRender(blockEntity, slot, packedOverlay, movingDisplay)) {
                 continue;
             }
             Direction facing = GunPegboardSlotHelper.getSlotFacing(blockEntity.getBlockState(), slot);
@@ -50,13 +47,13 @@ public class GunPegboardRenderer implements BlockEntityRenderer<GunPegboardBlock
             double x = (col + 0.5D) / GunPegboardBlockEntity.GRID_SIZE - 0.5D;
             double y = (row + 0.5D) / GunPegboardBlockEntity.GRID_SIZE - 0.5D;
 
-            int itemLight = isGlowing(blockEntity) ? LightTexture.pack(15, 15) : packedLight;
+            int itemLight = isGlowing(blockEntity) ? LightCoordsUtil.pack(15, 15) : packedLight;
             renderPegboardItem(stack, blockEntity.getLevel(), facing, x, y, blockEntity.getRotation(slot), poseStack, buffer, itemLight, packedOverlay, 1.0F);
         }
         renderPlacementPreview(blockEntity, poseStack, buffer, packedLight, packedOverlay);
     }
 
-    private static void renderPlacementPreview(GunPegboardBlockEntity blockEntity, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
+    private static void renderPlacementPreview(GunPegboardBlockEntity blockEntity, PoseStack poseStack, SbmBufferSource buffer, int packedLight, int packedOverlay) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
         Level level = blockEntity.getLevel();
@@ -80,22 +77,19 @@ public class GunPegboardRenderer implements BlockEntityRenderer<GunPegboardBlock
         double x = (col + 0.5D) / GunPegboardBlockEntity.GRID_SIZE - 0.5D;
         double y = (row + 0.5D) / GunPegboardBlockEntity.GRID_SIZE - 0.5D;
         Direction facing = GunPegboardSlotHelper.getSlotFacing(blockEntity.getBlockState(), slot);
-        int itemLight = isGlowing(blockEntity) ? LightTexture.pack(15, 15) : packedLight;
+        int itemLight = isGlowing(blockEntity) ? LightCoordsUtil.pack(15, 15) : packedLight;
         ItemStack preview = held.copy();
         preview.setCount(1);
         renderPegboardItem(preview, level, facing, x, y, 0, poseStack, buffer, itemLight, packedOverlay, PREVIEW_ALPHA);
     }
 
-    private static void renderPegboardItem(ItemStack stack, Level level, Direction facing, double x, double y, int rotation, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay, float alpha) {
+    private static void renderPegboardItem(ItemStack stack, Level level, Direction facing, double x, double y, int rotation, PoseStack poseStack, SbmBufferSource buffer, int packedLight, int packedOverlay, float alpha) {
         poseStack.pushPose();
         DisplayItemTransforms.apply(poseStack, facing, x, y, ITEM_FRAME_ITEM_OFFSET, rotation);
         if (alpha < 1.0F) {
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha);
             ItemPreviewRenderContext.setAlpha(alpha);
         }
-        DisplayItemRenderContext.render(() -> Minecraft.getInstance().getItemRenderer().renderStatic(
+        DisplayItemRenderContext.render(() -> com.tacz.guns.client.renderer.item.TaczItemRenderers.renderStatic(
                 stack,
                 ItemDisplayContext.FIXED,
                 packedLight,
@@ -107,8 +101,6 @@ public class GunPegboardRenderer implements BlockEntityRenderer<GunPegboardBlock
         ));
         if (alpha < 1.0F) {
             ItemPreviewRenderContext.setAlpha(1.0F);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            RenderSystem.disableBlend();
         }
         poseStack.popPose();
     }
@@ -123,7 +115,7 @@ public class GunPegboardRenderer implements BlockEntityRenderer<GunPegboardBlock
     }
 
     @Override
-    public boolean shouldRenderOffScreen(GunPegboardBlockEntity blockEntity) {
+    public boolean shouldRenderOffScreen() {
         return true;
     }
 

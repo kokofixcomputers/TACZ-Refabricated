@@ -2,14 +2,12 @@ package cn.sh1rocu.tacz.util.neoforge;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.AbstractPackResources;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
-import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
+import net.minecraft.server.packs.metadata.MetadataSectionType;
 import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
-import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.resources.IoSupplier;
 
 import javax.annotation.Nullable;
@@ -17,14 +15,15 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.*;
 
-public class DelegatingPackResources extends AbstractPackResources implements Pack.ResourcesSupplier {
+public class DelegatingPackResources implements PackResources {
+    private final PackLocationInfo info;
     private final PackMetadataSection packMeta;
     private final List<PackResources> delegates;
     private final Map<String, List<PackResources>> namespacesAssets;
     private final Map<String, List<PackResources>> namespacesData;
 
     public DelegatingPackResources(PackLocationInfo info, PackMetadataSection packMeta, List<? extends PackResources> packs) {
-        super(info);
+        this.info = info;
         this.packMeta = packMeta;
         this.delegates = ImmutableList.copyOf(packs);
         this.namespacesAssets = this.buildNamespaceMap(PackType.CLIENT_RESOURCES, delegates);
@@ -41,17 +40,24 @@ public class DelegatingPackResources extends AbstractPackResources implements Pa
         return ImmutableMap.copyOf(map);
     }
 
+    @Override
+    public PackLocationInfo location() {
+        return info;
+    }
+
     @SuppressWarnings("unchecked")
     @Nullable
     @Override
-    public <T> T getMetadataSection(MetadataSectionSerializer<T> deserializer) throws IOException {
-        return deserializer.getMetadataSectionName().equals("pack") ? (T) this.packMeta : null;
+    public <T> T getMetadataSection(MetadataSectionType<T> type) throws IOException {
+        return type.name().equals("pack") ? (T) this.packMeta : null;
     }
 
     @Override
     public void listResources(PackType type, String resourceNamespace, String paths, ResourceOutput resourceOutput) {
-        for (PackResources delegate : this.delegates)
-            delegate.listResources(type, resourceNamespace, paths, resourceOutput);
+        List<PackResources> candidates = getCandidatePacks(type, resourceNamespace);
+        for (int i = candidates.size() - 1; i >= 0; i--) {
+            candidates.get(i).listResources(type, resourceNamespace, paths, resourceOutput);
+        }
     }
 
     @Override
@@ -74,8 +80,8 @@ public class DelegatingPackResources extends AbstractPackResources implements Pa
 
     @Nullable
     @Override
-    public IoSupplier<InputStream> getResource(PackType type, ResourceLocation location) {
-        for (PackResources pack : getCandidatePacks(type, location)) {
+    public IoSupplier<InputStream> getResource(PackType type, Identifier location) {
+        for (PackResources pack : getCandidatePacks(type, location.getNamespace())) {
             IoSupplier<InputStream> ioSupplier = pack.getResource(type, location);
             if (ioSupplier != null)
                 return ioSupplier;
@@ -89,19 +95,10 @@ public class DelegatingPackResources extends AbstractPackResources implements Pa
         return delegates;
     }
 
-    private List<PackResources> getCandidatePacks(PackType type, ResourceLocation location) {
+    private List<PackResources> getCandidatePacks(PackType type, String namespace) {
         Map<String, List<PackResources>> map = type == PackType.CLIENT_RESOURCES ? namespacesAssets : namespacesData;
-        List<PackResources> packsWithNamespace = map.get(location.getNamespace());
+        List<PackResources> packsWithNamespace = map.get(namespace);
         return packsWithNamespace == null ? Collections.emptyList() : packsWithNamespace;
     }
 
-    @Override
-    public PackResources openPrimary(PackLocationInfo packLocationInfo) {
-        return this;
-    }
-
-    @Override
-    public PackResources openFull(PackLocationInfo packLocationInfo, Pack.Metadata metadata) {
-        return this;
-    }
 }

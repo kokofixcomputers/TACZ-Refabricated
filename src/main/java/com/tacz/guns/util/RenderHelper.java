@@ -1,147 +1,98 @@
 package com.tacz.guns.util;
 
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.*;
-import com.tacz.guns.client.animation.third.AnimationRenderContext;
-import com.tacz.guns.client.animation.third.PlayerModelRenderState;
-import com.tacz.guns.compat.ar.ARCompat;
-import com.tacz.guns.compat.iris.IrisCompat;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.github.mcmodderanchor.simplebedrockmodel.v1.client.render.RecordingBufferSource;
+import com.github.mcmodderanchor.simplebedrockmodel.v1.client.render.SbmBufferSource;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemDisplayContext;
-import org.joml.Matrix4f;
-import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL30;
 
+/**
+ * 26.x port. The old helper poked GL directly (blit, stencil, hand buffer source); none of that exists any more.
+ * <ul>
+ *   <li>Buffer sources: model code asks {@link #getBufferSource} for a {@link SbmBufferSource}. The render entry
+ *   point (special-model renderer, first-person hook...) installs a {@link RecordingBufferSource} with
+ *   {@link #begin} and flushes it into the {@code SubmitNodeCollector} after drawing.</li>
+ *   <li>Stencil: removed. Scope lens rendering is a separate, still-open task (public DepthStencilState has no stencil).</li>
+ *   <li>First-person arm rendering and GUI blits are ported with the hand renderer / GUI stages.</li>
+ * </ul>
+ */
 @Environment(EnvType.CLIENT)
 public final class RenderHelper {
-    private static final boolean IS_OPTIFINE_INSTALLED = isClassFound("net.optifine.Config");
+    private static final ThreadLocal<SbmBufferSource> CURRENT = new ThreadLocal<>();
+    private static boolean warned;
 
-    public static void blit(PoseStack poseStack, float x, float y, float uOffset, float vOffset, float pWidth, float height, float textureWidth, float textureHeight) {
-        blit(poseStack, x, y, pWidth, height, uOffset, vOffset, pWidth, height, textureWidth, textureHeight);
+    private RenderHelper() {
     }
 
-    private static void blit(PoseStack poseStack, float x, float y, float pWidth, float height, float uOffset, float vOffset, float uWidth, float vHeight, float textureWidth, float textureHeight) {
-        innerBlit(poseStack, x, x + pWidth, y, y + height, 0, uWidth, vHeight, uOffset, vOffset, textureWidth, textureHeight);
+    private static final ThreadLocal<net.minecraft.client.renderer.SubmitNodeCollector> COLLECTOR = new ThreadLocal<>();
+
+    public static void begin(SbmBufferSource source) {
+        CURRENT.set(source);
     }
 
-    private static void innerBlit(PoseStack poseStack, float x1, float x2, float y1, float y2, float blitOffset, float uWidth, float vHeight, float uOffset, float vOffset, float textureWidth, float textureHeight) {
-        innerBlit(poseStack.last().pose(), x1, x2, y1, y2, blitOffset, (uOffset + 0.0F) / textureWidth, (uOffset + uWidth) / textureWidth, (vOffset + 0.0F) / textureHeight, (vOffset + vHeight) / textureHeight);
+    /** Also installs the collector used to submit vanilla-model parts (first-person arms) in place. */
+    public static void begin(SbmBufferSource source, net.minecraft.client.renderer.SubmitNodeCollector collector) {
+        CURRENT.set(source);
+        COLLECTOR.set(collector);
     }
 
-    private static void innerBlit(Matrix4f matrix, float x1, float x2, float y1, float y2, float blitOffset, float minU, float maxU, float minV, float maxV) {
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        BufferBuilder bufferbuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        bufferbuilder.addVertex(matrix, x1, y2, blitOffset).setUv(minU, maxV);
-        bufferbuilder.addVertex(matrix, x2, y2, blitOffset).setUv(maxU, maxV);
-        bufferbuilder.addVertex(matrix, x2, y1, blitOffset).setUv(maxU, minV);
-        bufferbuilder.addVertex(matrix, x1, y1, blitOffset).setUv(minU, minV);
-        BufferUploader.draw(bufferbuilder.buildOrThrow());
+    public static void end() {
+        CURRENT.remove();
+        COLLECTOR.remove();
     }
 
-    /** Allocate before render pipelines cache or wrap the main target (e.g. Veil's hand FBO). */
-    public static void initializeItemEntityStencil() {
-        RenderSystem.assertOnRenderThread();
-        if (!IS_OPTIFINE_INSTALLED) {
-            // enableStencil resizes the target; doing this inside an item draw invalidates its attachments.
-            Minecraft.getInstance().getMainRenderTarget().tacz$enableStencil();
+    /** Prefer passing the caller's buffer. Falls back to a throw-away recorder if nothing is installed. */
+    public static SbmBufferSource getBufferSource(ItemDisplayContext context) {
+        SbmBufferSource source = CURRENT.get();
+        if (source != null) {
+            return source;
         }
+        if (!warned) {
+            warned = true;
+            com.tacz.guns.GunMod.LOGGER.warn("TACZ model rendered without an active buffer source; output is discarded (26.x port)");
+        }
+        return new RecordingBufferSource();
+    }
+
+    public static void initializeItemEntityStencil() {
     }
 
     public static void enableItemEntityStencilTest() {
-        RenderSystem.assertOnRenderThread();
-        if (IS_OPTIFINE_INSTALLED) {
-            // 以下代码用于应对 使用 optifine 的场景
-            int depthTextureId = GL30.glGetFramebufferAttachmentParameteri(GL30.GL_FRAMEBUFFER, GL30.GL_DEPTH_ATTACHMENT, GL30.GL_FRAMEBUFFER_ATTACHMENT_OBJECT_NAME);
-            int stencilTextureId = GL30.glGetFramebufferAttachmentParameteri(GL30.GL_FRAMEBUFFER, GL30.GL_STENCIL_ATTACHMENT, GL30.GL_FRAMEBUFFER_ATTACHMENT_OBJECT_TYPE);
-            if (depthTextureId != GL30.GL_NONE && stencilTextureId == GL30.GL_NONE) {
-                GL30.glBindTexture(GL30.GL_TEXTURE_2D, depthTextureId);
-                int dataType = GL30.glGetTexLevelParameteri(GL30.GL_TEXTURE_2D, 0, GL30.GL_TEXTURE_DEPTH_TYPE);
-                if (dataType == GL30.GL_UNSIGNED_NORMALIZED) {
-                    int width = GL30.glGetTexLevelParameteri(GL30.GL_TEXTURE_2D, 0, GL30.GL_TEXTURE_WIDTH);
-                    int height = GL30.glGetTexLevelParameteri(GL30.GL_TEXTURE_2D, 0, GL30.GL_TEXTURE_HEIGHT);
-                    GlStateManager._texImage2D(GL30.GL_TEXTURE_2D, 0, GL30.GL_DEPTH24_STENCIL8, width, height, 0, GL30.GL_DEPTH_STENCIL, GL30.GL_UNSIGNED_INT_24_8, null);
-                    GlStateManager._glFramebufferTexture2D(GL30.GL_FRAMEBUFFER, GL30.GL_DEPTH_STENCIL_ATTACHMENT, 3553, depthTextureId, 0);
-                }
-            }
-        }
-        GL11.glEnable(GL11.GL_STENCIL_TEST);
     }
 
     public static void disableItemEntityStencilTest() {
-        RenderSystem.assertOnRenderThread();
-        GL11.glDisable(GL11.GL_STENCIL_TEST);
-    }
-
-    private static boolean isClassFound(String className) {
-        try {
-            Class.forName(className, false, Thread.currentThread().getContextClassLoader());
-            return true;
-        } catch (ClassNotFoundException e) {
-            return false;
-        }
-    }
-
-    /** Prefer passing the caller's buffer; old overloads must respect an active shader hand pass. */
-    public static MultiBufferSource getBufferSource(ItemDisplayContext context) {
-        if (context.firstPerson()) {
-            MultiBufferSource handBuffer = IrisCompat.getHandBufferSource();
-            if (handBuffer != null) {
-                return handBuffer;
-            }
-        }
-        return Minecraft.getInstance().renderBuffers().bufferSource();
     }
 
     public static void renderFirstPersonArm(LocalPlayer player, HumanoidArm hand, PoseStack matrixStack, int combinedLight) {
-        renderFirstPersonArm(player, hand, matrixStack, combinedLight, getBufferSource(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND));
-    }
-
-    public static void renderFirstPersonArm(LocalPlayer player, HumanoidArm hand, PoseStack matrixStack, int combinedLight, MultiBufferSource buffer) {
-        Minecraft mc = Minecraft.getInstance();
-        EntityRenderDispatcher renderManager = mc.getEntityRenderDispatcher();
-        PlayerRenderer renderer = (PlayerRenderer) renderManager.getRenderer(player);
-
-        boolean accelerated = ARCompat.shouldAccelerate();
-        if (accelerated) {
-            ARCompat.setRenderingLevel();
+        net.minecraft.client.renderer.SubmitNodeCollector collector = COLLECTOR.get();
+        if (collector == null || player == null || player.isInvisible()) {
+            return;
         }
-        // 在第一人称持枪渲染手臂期间，屏蔽我们自己的pa调用
-        try (var state = new PlayerModelRenderState(renderer.getModel());
-             var scope = AnimationRenderContext.hand(player)) {
-            state.prepareArm(hand, !player.isSpectator());
-            if (hand == HumanoidArm.RIGHT) {
-                renderer.renderRightHand(matrixStack, buffer, combinedLight, player);
-            } else {
-                renderer.renderLeftHand(matrixStack, buffer, combinedLight, player);
-            }
-        } finally {
-            if (accelerated) {
-                ARCompat.resetRenderingLevel();
-            }
-        }
-
-        // RenderSystem.setShaderTexture(0, oldId);
-    }
-
-    public static void endBatch(MultiBufferSource buffer, RenderType renderType) {
-        if (buffer instanceof MultiBufferSource.BufferSource source) {
-            source.endBatch(renderType);
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        @SuppressWarnings("unchecked")
+        var renderer = (net.minecraft.client.renderer.entity.player.AvatarRenderer<net.minecraft.client.player.AbstractClientPlayer>)
+                mc.getEntityRenderDispatcher().getRenderer(player);
+        net.minecraft.resources.Identifier skin = player.getSkin().body().texturePath();
+        boolean sleeve = player.isModelPartShown(hand == HumanoidArm.RIGHT
+                ? net.minecraft.world.entity.player.PlayerModelPart.RIGHT_SLEEVE : net.minecraft.world.entity.player.PlayerModelPart.LEFT_SLEEVE);
+        if (hand == HumanoidArm.RIGHT) {
+            renderer.renderRightHand(matrixStack, collector, combinedLight, skin, sleeve);
+        } else {
+            renderer.renderLeftHand(matrixStack, collector, combinedLight, skin, sleeve);
         }
     }
 
-    public static void endBatch(MultiBufferSource buffer) {
-        if (buffer instanceof MultiBufferSource.BufferSource source) {
-            source.endBatch();
-        }
+    public static void renderFirstPersonArm(LocalPlayer player, HumanoidArm hand, PoseStack matrixStack, int combinedLight, SbmBufferSource buffer) {
+        renderFirstPersonArm(player, hand, matrixStack, combinedLight);
+    }
+
+    public static void endBatch(SbmBufferSource buffer, RenderType renderType) {
+    }
+
+    public static void endBatch(SbmBufferSource buffer) {
     }
 }

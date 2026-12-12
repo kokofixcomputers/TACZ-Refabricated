@@ -35,7 +35,7 @@ public final class HitBlockEffectHandler {
         HitSurfaceParticleSpawner.spawn(level, worldHitPos, direction, blockPos, ammoId, gunId, gunDisplayId, incendiary);
         playHitBlockStepSound(level, state, worldHitPos.x, worldHitPos.y, worldHitPos.z);
         if (BulletHoleParticle.isBulletHoleEnabled(ammoId, gunId, gunDisplayId)) {
-            level.addParticle(new BulletHoleOption(direction, blockPos, ammoId, gunId, gunDisplayId, incendiary), true, hitPos.x, hitPos.y, hitPos.z, 0, 0, 0);
+            level.addParticle(new BulletHoleOption(direction, blockPos, ammoId, gunId, gunDisplayId, incendiary), true, true, hitPos.x, hitPos.y, hitPos.z, 0, 0, 0);
         }
     }
 
@@ -49,7 +49,7 @@ public final class HitBlockEffectHandler {
             return;
         }
         float volume = soundType.getVolume() * 0.6F;
-        float pitch = soundType.getPitch() * (0.9F + level.random.nextFloat() * 0.2F);
+        float pitch = soundType.getPitch() * (0.9F + level.getRandom().nextFloat() * 0.2F);
         level.playLocalSound(x, y, z, stepSound, SoundSource.BLOCKS, volume, pitch, false);
     }
 

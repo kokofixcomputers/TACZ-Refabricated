@@ -7,16 +7,15 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import org.lwjgl.glfw.GLFW;
 
 import static com.tacz.guns.util.InputExtraCheck.isInGame;
 
 @Environment(EnvType.CLIENT)
 public class InspectKey {
     public static final KeyMapping INSPECT_KEY = new KeyMapping("key.tacz.inspect.desc",
-            InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_H,
-            "key.category.tacz");
+            InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_H,
+            com.tacz.guns.client.input.TaczKeyCategory.CATEGORY);
 
     public static boolean onInspectPress() {
         if (isInGame()) {

@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import static com.tacz.guns.block.StatueBlock.FACING;
 
 public class StatueBlockEntity extends BlockEntity implements Clearable {
-    public static final BlockEntityType<StatueBlockEntity> TYPE = BlockEntityType.Builder.of(StatueBlockEntity::new, ModBlocks.STATUE).build(null);
+    public static final BlockEntityType<StatueBlockEntity> TYPE = new BlockEntityType<>(StatueBlockEntity::new, java.util.Set.of(ModBlocks.STATUE));
     private static final String ITEM_TAG = "Item";
     private ItemStack gunItem = ItemStack.EMPTY;
 
@@ -36,9 +36,9 @@ public class StatueBlockEntity extends BlockEntity implements Clearable {
             double x = blockPos.getX() + direction.getStepX() * 0.75 + 0.5;
             double z = blockPos.getZ() + direction.getStepZ() * 0.75 + 0.5;
 
-            double dx = -0.02 + level.random.nextDouble() * 0.04;
-            double dz = -0.02 + level.random.nextDouble() * 0.04;
-            double dy = -0.02 + level.random.nextDouble() * 0.04;
+            double dx = -0.02 + level.getRandom().nextDouble() * 0.04;
+            double dz = -0.02 + level.getRandom().nextDouble() * 0.04;
+            double dy = -0.02 + level.getRandom().nextDouble() * 0.04;
 
             level.addParticle(ParticleTypes.END_ROD, x, blockPos.getY() + 2.25, z, dx, dy, dz);
         }
@@ -77,28 +77,30 @@ public class StatueBlockEntity extends BlockEntity implements Clearable {
     }
 
     @Override
-    public void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        super.loadAdditional(tag, provider);
-        if (tag.contains(ITEM_TAG, Tag.TAG_COMPOUND)) {
-            this.gunItem = ItemStack.parseOptional(provider, tag.getCompound(ITEM_TAG));
-        }
+    public void loadAdditional(net.minecraft.world.level.storage.ValueInput tag) {
+        super.loadAdditional(tag);
+        tag.read(ITEM_TAG, ItemStack.OPTIONAL_CODEC).ifPresent(stack -> this.gunItem = stack);
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        super.saveAdditional(tag, provider);
-        tag.put(ITEM_TAG, gunItem.saveOptional(provider));
+    protected void saveAdditional(net.minecraft.world.level.storage.ValueOutput tag) {
+        super.saveAdditional(tag);
+        tag.store(ITEM_TAG, ItemStack.OPTIONAL_CODEC, gunItem);
     }
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
-        CompoundTag tag = super.getUpdateTag(provider);
-        tag.put(ITEM_TAG, gunItem.saveOptional(provider));
-        return tag;
+        return this.saveWithoutMetadata(provider);
     }
 
     @Override
     public Packet<ClientGamePacketListener> getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public void preRemoveSideEffects(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+        this.dropItem();
+        super.preRemoveSideEffects(pos, state);
     }
 }

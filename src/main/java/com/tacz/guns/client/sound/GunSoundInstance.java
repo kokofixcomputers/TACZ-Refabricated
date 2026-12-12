@@ -8,7 +8,7 @@ import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.resources.FileToIdConverter;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -20,14 +20,14 @@ public class GunSoundInstance extends AbstractSoundInstance {
     private static final FileToIdConverter TACZ_SOUND_LISTER = new FileToIdConverter("tacz_sounds", ".ogg");
 
     @Nullable
-    private final ResourceLocation registryName;
+    private final Identifier registryName;
     private final boolean canPlay;
     @Nullable
     private Sound redirectedSound;
     private final boolean useTaczSound;
 
     public GunSoundInstance(SoundEvent soundEvent, SoundSource source, float volume, float pitch, Entity entity, int soundDistance,
-                            ResourceLocation registryName, boolean mono, boolean relative, boolean useTaczSound) {
+                            Identifier registryName, boolean mono, boolean relative, boolean useTaczSound) {
         super(soundEvent, source, RandomSource.create(943));
         this.attenuation = Attenuation.NONE;
         this.relative = relative;
@@ -57,13 +57,13 @@ public class GunSoundInstance extends AbstractSoundInstance {
     }
 
     @Nullable
-    public ResourceLocation getRegistryName() {
+    public Identifier getRegistryName() {
         return registryName;
     }
 
     @Override
-    public WeighedSoundEvents resolve(SoundManager manager) {
-        WeighedSoundEvents events = super.resolve(manager);
+    public WeighedSoundEvents getOrResolve(SoundManager manager) {
+        WeighedSoundEvents events = super.getOrResolve(manager);
         if (this.useTaczSound && this.registryName != null) {
             this.redirectedSound = new TaczSound(this.registryName, TACZ_SOUND_LISTER.idToFile(this.registryName), super.getSound());
             this.sound = this.redirectedSound;
@@ -79,10 +79,10 @@ public class GunSoundInstance extends AbstractSoundInstance {
     }
 
     private static class TaczSound extends Sound {
-        private final ResourceLocation location;
-        private final ResourceLocation path;
+        private final Identifier location;
+        private final Identifier path;
 
-        private TaczSound(ResourceLocation location, ResourceLocation path, Sound template) {
+        private TaczSound(Identifier location, Identifier path, Sound template) {
             super(location, template.getVolume(), template.getPitch(), template.getWeight(), Type.FILE,
                     template.shouldStream(), false, template.getAttenuationDistance());
             this.location = location;
@@ -90,12 +90,12 @@ public class GunSoundInstance extends AbstractSoundInstance {
         }
 
         @Override
-        public ResourceLocation getLocation() {
+        public Identifier getLocation() {
             return location;
         }
 
         @Override
-        public ResourceLocation getPath() {
+        public Identifier getPath() {
             return path;
         }
     }
