@@ -164,10 +164,13 @@ public class GunPackList extends ContainerObjectSelectionList<GunPackList.Entry>
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, boolean pHovering, float pPartialTick) {
+        public void extractContent(GuiGraphicsExtractor pGuiGraphics, boolean pHovering) {
+            int pMouseX = pGuiGraphics.mouseX();
+            int pMouseY = pGuiGraphics.mouseY();
+            float pPartialTick = pGuiGraphics.partialTicks();
             this.widget.setX(this.getContentX());
             this.widget.setY(this.getContentY());
-            this.widget.extractRenderState(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+            this.widget.extractRenderState(pGuiGraphics);
         }
 
         @Override
@@ -224,7 +227,7 @@ public class GunPackList extends ContainerObjectSelectionList<GunPackList.Entry>
 
         }
 
-        protected void extractContents(GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+        protected void extractContents(GuiGraphicsExtractor pGuiGraphics) {
             Minecraft minecraft = Minecraft.getInstance();
             Font font = minecraft.font;
             Identifier texture;
@@ -241,7 +244,7 @@ public class GunPackList extends ContainerObjectSelectionList<GunPackList.Entry>
                     texture = CHECKBOX;
                 }
             }
-            pGuiGraphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, texture, this.getX(), this.getY(), (float)0.0F, (float)0.0F, 10, 10, 10, 10);
+            pGuiGraphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, texture, this.getX(), this.getY(), (float)0.0F, (float)0.0F, 10, 10, 10, 10);
             if (this.showLabel) {
                 pGuiGraphics.text(font, this.getMessage(), this.getX() + 24, this.getY() + (this.height - 8) / 2, 14737632 | Mth.ceil(this.alpha * 255.0F) << 24);
             }

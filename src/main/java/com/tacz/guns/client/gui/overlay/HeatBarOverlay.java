@@ -31,7 +31,7 @@ public class HeatBarOverlay implements HudElement {
     public static final HeatBarOverlay INSTANCE = new HeatBarOverlay();
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, @NotNull DeltaTracker deltaTracker) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         int width = graphics.guiWidth();
         int height = graphics.guiHeight();
 
@@ -79,7 +79,7 @@ public class HeatBarOverlay implements HudElement {
         int barColor = getHeatColor(heatPercentage, locked, tickCount);
         pGraphics.fill(w / 2 - 30, h / 2 + 30, w / 2 - 30 + (int) (heatPercentage * 60), h / 2 + 34, barColor);
         int tint = !locked ? 0xFFFFFFFF : (tickCount % 20 < 10 ? 0xFFFF1A1A : 0xFFFFFF1A);
-        pGraphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, HEATBASE, w / 2 - 64, h / 2 - 44, (float)0, (float)0, 128, 128, 128, 128, tint);
+        pGraphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, HEATBASE, w / 2 - 64, h / 2 - 44, (float)0, (float)0, 128, 128, 128, 128, tint);
 
         Font font = Minecraft.getInstance().fontFilterFishy;
         String percentString = locked ? "!OVERHEAT!" : HEAT_FORMAT_PERCENT.format(heatPercentage);

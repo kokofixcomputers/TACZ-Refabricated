@@ -85,6 +85,6 @@ public class MouseHandlerMixin {
         double currentPitch = player.getXRot();
         double minInput = Math.min(0, (minPitch - currentPitch) / 0.15F);
         double maxInput = Math.max(0, (maxPitch - currentPitch) / 0.15F);
-        return Mth.clamp(pitch, minInput, maxInput);
+        return Math.clamp(pitch, minInput, maxInput);
     }
 }

@@ -31,7 +31,7 @@ public class CommonAttachmentVariantIndex {
     private static void checkIndex(AttachmentVariantIndexPOJO pojo, CommonAttachmentVariantIndex index) {
         Preconditions.checkArgument(pojo != null, "index object file is empty");
         Preconditions.checkArgument(pojo.getDisplay() != null, "attachment variant display must be nonnull.");
-        index.sort = Mth.clamp(pojo.getSort(), 0, 65536);
+        index.sort = Math.clamp(pojo.getSort(), 0, 65536);
         index.targets = List.copyOf(pojo.getTargets());
         index.targetTags = List.copyOf(pojo.getTargetTags());
     }

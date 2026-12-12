@@ -22,7 +22,7 @@ public class DisplayCaseLockHintOverlay implements HudElement {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         int width = graphics.guiWidth();
         int height = graphics.guiHeight();
         if (ticksRemaining <= 0) {

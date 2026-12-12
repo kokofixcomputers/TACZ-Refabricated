@@ -213,7 +213,11 @@ public class ProjectileExplosion extends net.minecraft.world.level.ServerExplosi
                 entity.setDeltaMovement(entity.getDeltaMovement().add(deltaX * damage * multiplier, deltaY * damage * multiplier, deltaZ * damage * multiplier));
                 if (entity instanceof Player player) {
                     if (!player.isSpectator() && (!player.isCreative() || !player.getAbilities().flying)) {
-                        this.getHitPlayers().put(player, new Vec3(deltaX * damage * multiplier, deltaY * damage * multiplier, deltaZ * damage * multiplier));
+                        // 26.4 carries explosion knockback in a motion packet rather than in the explosion packet
+                        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+                            serverPlayer.connection.send(new net.minecraft.network.protocol.game.ClientboundAddEntityMotionPacket(player.getId(),
+                                    new Vec3(deltaX * damage * multiplier, deltaY * damage * multiplier, deltaZ * damage * multiplier)));
+                        }
                     }
                 }
             }

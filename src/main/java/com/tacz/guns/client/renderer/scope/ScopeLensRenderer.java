@@ -195,7 +195,8 @@ public final class ScopeLensRenderer {
         try (FeatureRenderDispatcher.PreparedFrame frame = dispatcher.prepareFrame(nodes)) {
             if (!frame.isEmpty()) {
                 try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder()
-                        .createRenderPass(() -> "TACZ scope geometry", color, Optional.empty(), depth, OptionalDouble.empty())) {
+                        .createRenderPass(() -> "TACZ scope geometry", net.minecraft.client.renderer.RenderPassLayouts.COLOR_DEPTH,
+                                color, Optional.empty(), depth, OptionalDouble.empty())) {
                     RenderSystem.bindDefaultUniforms(pass);
                     FeatureRenderDispatcher.renderAllFeatures(pass, frame);
                 }

@@ -116,7 +116,7 @@ public class TaCZFabricClient implements ClientModInitializer {
 
         RenderFrameEvent.EVENT.register(RenderCrosshairEvent::onRenderTick);
 
-        LevelRenderEvents.AFTER_TRANSLUCENT_FEATURES.register(RenderHeadShotAABB::onRenderLevel);
+        LevelRenderEvents.COLLECT_SUBMITS.register(RenderHeadShotAABB::onRenderLevel);
         LevelRenderEvents.COLLECT_SUBMITS.register(com.github.mcmodderanchor.simplebedrockmodel.v1.particle.world.WorldEmitterManager::onCollectSubmits);
         ClientTickEvents.START_CLIENT_TICK.register(com.github.mcmodderanchor.simplebedrockmodel.v1.particle.world.WorldEmitterManager::onClientTick);
         ClientPlayConnectionEvents.DISCONNECT.register(com.github.mcmodderanchor.simplebedrockmodel.v1.particle.world.WorldEmitterManager::onLoggingOut);

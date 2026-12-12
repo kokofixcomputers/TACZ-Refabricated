@@ -205,3 +205,14 @@ Render states no longer reference entities, so `LivingEntityRendererMixin` store
   converted and loaded. Not tested with a real third-party pack, and no crafting was done in game.
 - Fixed: `tacz:nbt` ingredients built ItemStacks during recipe loading ("Components not bound yet"), which
   stopped the server from loading.
+
+## Session 12 (2026-12-12): Minecraft 26.4 (branch `26.4`)
+
+- Dependencies moved to 26.4 (both this repo and `sbm`).
+- Ported: pipeline construction and render passes, screen/widget/HUD signatures, command argument types
+  (26.4 rejects Brigadier's own types when a world loads), block sounds, slots, explosion knockback,
+  mouse button numbering (left is now 1), particle parsing, client registries.
+- Gun packs declaring `[26.3]` are also accepted on 26.4; the old-pack converter still writes 26.3 data.
+- Carry On and Shoulder Surfing have no 26.4 builds yet; their integration compiles against the 26.3 jars.
+- Checked: compiles, dev server reaches "Done", client starts and `TACZ_MIXIN_AUDIT=1` reports no errors.
+  Gameplay, rendering and GUIs have not been tested in game on 26.4.

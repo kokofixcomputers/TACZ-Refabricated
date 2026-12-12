@@ -7,7 +7,7 @@ import com.tacz.guns.block.GunPegboardSlotHelper;
 import com.tacz.guns.block.entity.GunPegboardBlockEntity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
@@ -19,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class GunPegboardHighlightEvent {
-    public static boolean onRenderBlockHighlight(LevelRenderContext worldRenderContext, BlockHitResult target) {
+    public static boolean onRenderBlockHighlight(LevelSubmitContext worldRenderContext, BlockHitResult target) {
         BlockPos pos = target.getBlockPos();
         Entity cameraEntity = net.minecraft.client.Minecraft.getInstance().getCameraEntity();
         Level level = cameraEntity.level();
@@ -38,7 +38,7 @@ public class GunPegboardHighlightEvent {
         return true;
     }
 
-    private static void renderAimedSlot(LevelRenderContext context, BlockState state, BlockPos pos, BlockHitResult target, GunPegboardBlockEntity pegboard) {
+    private static void renderAimedSlot(LevelSubmitContext context, BlockState state, BlockPos pos, BlockHitResult target, GunPegboardBlockEntity pegboard) {
         int slot = GunPegboardSlotHelper.getSlot(state, pos, target.getLocation());
         if (slot < 0) {
             return;
@@ -47,7 +47,7 @@ public class GunPegboardHighlightEvent {
         renderSlotBox(context, state, pos, slot, occupied ? 1.0F : 1.0F, occupied ? 0.0F : 1.0F, 0.0F);
     }
 
-    private static void renderOccupiedSlots(LevelRenderContext context, BlockState state, BlockPos pos, GunPegboardBlockEntity pegboard) {
+    private static void renderOccupiedSlots(LevelSubmitContext context, BlockState state, BlockPos pos, GunPegboardBlockEntity pegboard) {
         if (pegboard == null) {
             return;
         }
@@ -58,7 +58,7 @@ public class GunPegboardHighlightEvent {
         }
     }
 
-    private static void renderSlotBox(LevelRenderContext context, BlockState state, BlockPos pos, int slot, float red, float green, float blue) {
+    private static void renderSlotBox(LevelSubmitContext context, BlockState state, BlockPos pos, int slot, float red, float green, float blue) {
         Vec3 camera = net.minecraft.client.Minecraft.getInstance().gameRenderer.mainCamera().position();
         AABB aabb = GunPegboardSlotHelper.getSlotAabb(state, pos, slot).move(-camera.x, -camera.y, -camera.z);
         PoseStack poseStack = context.poseStack();

@@ -23,19 +23,19 @@ public class ResultButton extends Button {
     }
 
     @Override
-    protected void extractContents(@NotNull GuiGraphicsExtractor gui, int pMouseX, int pMouseY, float pPartialTick) {
+    protected void extractContents(@NotNull GuiGraphicsExtractor gui) {
 
         if (isSelected) {
-            if (isHoveredOrFocused()) {
-                gui.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, this.getX() - 1, this.getY() - 1, (float)52, (float)229, this.width + 2, this.height + 2, 256, 256);
+            if (isHighlighted()) {
+                gui.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, TEXTURE, this.getX() - 1, this.getY() - 1, (float)52, (float)229, this.width + 2, this.height + 2, 256, 256);
             } else {
-                gui.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, this.getX(), this.getY(), (float)53, (float)230, this.width, this.height, 256, 256);
+                gui.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, TEXTURE, this.getX(), this.getY(), (float)53, (float)230, this.width, this.height, 256, 256);
             }
         } else {
-            if (isHoveredOrFocused()) {
-                gui.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, this.getX() - 1, this.getY() - 1, (float)52, (float)211, this.width + 2, this.height + 2, 256, 256);
+            if (isHighlighted()) {
+                gui.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, TEXTURE, this.getX() - 1, this.getY() - 1, (float)52, (float)211, this.width + 2, this.height + 2, 256, 256);
             } else {
-                gui.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, this.getX(), this.getY(), (float)53, (float)212, this.width, this.height, 256, 256);
+                gui.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, TEXTURE, this.getX(), this.getY(), (float)53, (float)212, this.width, this.height, 256, 256);
             }
         }
         Minecraft mc = Minecraft.getInstance();
@@ -56,7 +56,7 @@ public class ResultButton extends Button {
     }
 
     public void renderTooltips(Consumer<ItemStack> consumer) {
-        if (this.isHoveredOrFocused() && !this.stack.isEmpty()) {
+        if (this.isHighlighted() && !this.stack.isEmpty()) {
             consumer.accept(this.stack);
         }
     }

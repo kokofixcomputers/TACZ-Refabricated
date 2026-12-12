@@ -10,7 +10,6 @@ import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
-import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties;
 import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.ItemOwner;
@@ -73,6 +72,7 @@ public final class GunPegboardColors {
     }
 
     public static void setup() {
-        RangeSelectItemModelProperties.ID_MAPPER.put(AmmoBoxItem.PROPERTY_NAME, AmmoStatueProperty.MAP_CODEC);
+        net.minecraft.core.Registry.register(net.minecraft.client.core.registries.BuiltInClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE,
+                AmmoBoxItem.PROPERTY_NAME, AmmoStatueProperty.MAP_CODEC);
     }
 }

@@ -71,7 +71,7 @@ public class RangefinderImpactPredictionRender implements IFunctionalRenderer {
         if (!Float.isFinite(originY) || !Float.isFinite(unitY) || Math.abs(pixelsPerLocalY) < 1.0E-4f) {
             return RangefinderManager.getImpactProjectionY() * FALLBACK_MODEL_PROJECTION_HALF_HEIGHT;
         }
-        return Mth.clamp((targetY - originY) / pixelsPerLocalY, -1000.0f, 1000.0f);
+        return Math.clamp((targetY - originY) / pixelsPerLocalY, -1000.0f, 1000.0f);
     }
 
     // STAGE2: approximates the hand projection with the world FOV (old code read RenderSystem's current matrix).

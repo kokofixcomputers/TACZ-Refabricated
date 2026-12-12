@@ -31,11 +31,11 @@ public class GunPackProgressScreen extends Screen implements ProgressListener {
     }
 
     @Override
-    public void extractRenderState(@NotNull GuiGraphicsExtractor gui, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(@NotNull GuiGraphicsExtractor gui) {
         if (this.stop) {
             net.minecraft.client.Minecraft.getInstance().gui.setScreen(null);
         } else {
-            this.extractBackground(gui, mouseX, mouseY, partialTick);
+            this.extractBackground(gui);
             if (this.header != null) {
                 gui.centeredText(this.font, this.header, this.width / 2, 70, 0xFFFFFFFF);
             }
@@ -43,7 +43,7 @@ public class GunPackProgressScreen extends Screen implements ProgressListener {
                 MutableComponent text = this.stage.copy().append(" " + this.progress + "%");
                 gui.centeredText(this.font, text, this.width / 2, 90, 0xFFFFFFFF);
             }
-            super.extractRenderState(gui, mouseX, mouseY, partialTick);
+            super.extractRenderState(gui);
         }
     }
 

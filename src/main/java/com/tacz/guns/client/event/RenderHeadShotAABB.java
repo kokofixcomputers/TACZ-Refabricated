@@ -6,7 +6,7 @@ import com.tacz.guns.config.client.RenderConfig;
 import com.tacz.guns.config.util.HeadShotAABBConfigRead;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
  */
 @Environment(EnvType.CLIENT)
 public class RenderHeadShotAABB {
-    public static void onRenderLevel(LevelRenderContext context) {
+    public static void onRenderLevel(LevelSubmitContext context) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null || !minecraft.debugEntries.isCurrentlyEnabled(DebugScreenEntries.ENTITY_HITBOXES)
                 || minecraft.showOnlyReducedInfo() || !RenderConfig.HEAD_SHOT_DEBUG_HITBOX.get()) {

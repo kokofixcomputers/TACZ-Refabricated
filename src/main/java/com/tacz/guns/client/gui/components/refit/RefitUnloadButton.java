@@ -17,20 +17,20 @@ public class RefitUnloadButton extends Button implements IComponentTooltip {
     }
 
     @Override
-    protected void extractContents(@Nonnull GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
+    protected void extractContents(@Nonnull GuiGraphicsExtractor graphics) {
 
         int x = getX(), y = getY();
-        if (isHoveredOrFocused()) {
-            graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, GunRefitScreen.UNLOAD_TEXTURE, x, y, (float)0, (float)0, width, height, 80, 80, 160, 80);
+        if (isHighlighted()) {
+            graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, GunRefitScreen.UNLOAD_TEXTURE, x, y, (float)0, (float)0, width, height, 80, 80, 160, 80);
         } else {
-            graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, GunRefitScreen.UNLOAD_TEXTURE, x, y, (float)80, (float)0, width, height, 80, 80, 160, 80);
+            graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, GunRefitScreen.UNLOAD_TEXTURE, x, y, (float)80, (float)0, width, height, 80, 80, 160, 80);
         }
 
     }
 
     @Override
     public void renderTooltip(Consumer<List<Component>> consumer) {
-        if (this.isHoveredOrFocused()) {
+        if (this.isHighlighted()) {
             consumer.accept(Collections.singletonList(Component.translatable("tooltip.tacz.refit.unload")));
         }
     }

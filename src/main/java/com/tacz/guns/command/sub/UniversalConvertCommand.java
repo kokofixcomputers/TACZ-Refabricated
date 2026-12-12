@@ -1,7 +1,7 @@
 package com.tacz.guns.command.sub;
 
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.tacz.guns.GunMod;
@@ -41,20 +41,20 @@ public final class UniversalConvertCommand {
                         .executes(context -> convert(context, false, true))
                         .then(Commands.literal("check").executes(context -> convert(context, false, true)))
                         .then(Commands.literal("export").executes(context -> convert(context, true, true))))
-                .then(Commands.argument("pack", StringArgumentType.string())
-                        .suggests((context, builder) -> {
+                .then(Commands.argument("pack", StringArgument.string())
+                        .suggests(net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, context, builder) -> {
                             Path root = FabricLoader.getInstance().getGameDir().resolve("tacz");
                             if (Files.isDirectory(root)) {
                                 try (var paths = Files.list(root)) {
                                     paths.filter(path -> Files.isDirectory(path) || path.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".zip"))
-                                            .map(path -> StringArgumentType.escapeIfRequired(path.getFileName().toString()))
+                                            .map(path -> com.mojang.brigadier.arguments.StringArgumentType.escapeIfRequired(path.getFileName().toString()))
                                             .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(builder.getRemainingLowerCase()))
                                             .sorted().forEach(builder::suggest);
                                 } catch (IOException ignored) {
                                 }
                             }
                             return builder.buildFuture();
-                        })
+                        }))
                         .executes(context -> convert(context, false, false))
                         .then(Commands.literal("check").executes(context -> convert(context, false, false)))
                         .then(Commands.literal("export").executes(context -> convert(context, true, false))));
@@ -62,7 +62,7 @@ public final class UniversalConvertCommand {
 
     private static int convert(CommandContext<CommandSourceStack> context, boolean export, boolean all) {
         CommandSourceStack source = context.getSource();
-        String name = all ? "all" : StringArgumentType.getString(context, "pack");
+        String name = all ? "all" : StringArgument.getString(context, "pack");
         List<Path> inputs;
         try {
             Path root = FabricLoader.getInstance().getGameDir().resolve("tacz");
@@ -82,7 +82,7 @@ public final class UniversalConvertCommand {
         Path output = FabricLoader.getInstance().getGameDir().resolve("tacz-converted");
         var versions = new HashMap<String, String>();
         FabricLoader.getInstance().getAllMods().forEach(mod -> versions.put(mod.getMetadata().getId(), mod.getMetadata().getVersion().getFriendlyString()));
-        var registries = source.registryAccess();
+        var registries = source.getServer().registryAccess();
         try {
             WORKER.execute(() -> {
                 try {
@@ -101,7 +101,7 @@ public final class UniversalConvertCommand {
                         else source.sendSystemMessage(message("reports_directory", "tacz-converted/"));
                         if (summary.complete() + summary.partial() > 0) {
                             source.sendSystemMessage(export ? message("install_hint") : message("export_hint",
-                                    suggestCommand("/tacz convert universal " + (all ? "all" : StringArgumentType.escapeIfRequired(name)) + " export")));
+                                    suggestCommand("/tacz convert universal " + (all ? "all" : com.mojang.brigadier.arguments.StringArgumentType.escapeIfRequired(name)) + " export")));
                         }
                     });
                 } catch (Exception e) {

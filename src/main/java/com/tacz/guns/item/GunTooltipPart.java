@@ -39,7 +39,7 @@ public enum GunTooltipPart {
             hidden.add(DataComponents.UNBREAKABLE);
         }
         if (hideAll || !hidden.isEmpty()) {
-            stack.set(DataComponents.TOOLTIP_DISPLAY, new net.minecraft.world.item.component.TooltipDisplay(hideAll, hidden));
+            stack.set(DataComponents.TOOLTIP_DISPLAY, new net.minecraft.world.item.component.TooltipDisplay(true, hideAll, hidden));
         }
     }
 }

@@ -175,16 +175,16 @@ public class ExtendedSlider extends AbstractSliderButton {
      */
     private double snapToNearest(double value) {
         if (stepSize <= 0D)
-            return Mth.clamp(value, 0D, 1D);
+            return Math.clamp(value, 0D, 1D);
 
-        value = Mth.lerp(Mth.clamp(value, 0D, 1D), this.minValue, this.maxValue);
+        value = Mth.lerp(Math.clamp(value, 0D, 1D), this.minValue, this.maxValue);
 
         value = (stepSize * Math.round(value / stepSize));
 
         if (this.minValue > this.maxValue) {
-            value = Mth.clamp(value, this.maxValue, this.minValue);
+            value = Math.clamp(value, this.maxValue, this.minValue);
         } else {
-            value = Mth.clamp(value, this.minValue, this.maxValue);
+            value = Math.clamp(value, this.minValue, this.maxValue);
         }
 
         return Mth.map(value, this.minValue, this.maxValue, 0D, 1D);
@@ -201,10 +201,5 @@ public class ExtendedSlider extends AbstractSliderButton {
 
     @Override
     protected void applyValue() {
-    }
-
-    @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractWidgetRenderState(guiGraphics, mouseX, mouseY, partialTick);
     }
 }

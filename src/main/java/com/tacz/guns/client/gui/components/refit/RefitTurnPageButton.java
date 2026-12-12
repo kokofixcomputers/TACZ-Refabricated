@@ -20,21 +20,21 @@ public class RefitTurnPageButton extends Button implements IComponentTooltip {
     }
 
     @Override
-    protected void extractContents(@Nonnull GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
+    protected void extractContents(@Nonnull GuiGraphicsExtractor graphics) {
 
         int x = getX(), y = getY();
         int yOffset = isUpPage ? 0 : 80;
-        if (isHoveredOrFocused()) {
-            graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, GunRefitScreen.TURN_PAGE_TEXTURE, x, y, (float)0, (float)yOffset, width, height, 180, 80, 180, 160);
+        if (isHighlighted()) {
+            graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, GunRefitScreen.TURN_PAGE_TEXTURE, x, y, (float)0, (float)yOffset, width, height, 180, 80, 180, 160);
         } else {
-            graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, GunRefitScreen.TURN_PAGE_TEXTURE, x + 1, y + 1, (float)10, (float)yOffset + 10, width - 2, height - 2, 180 - 20, 80 - 20, 180, 160);
+            graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, GunRefitScreen.TURN_PAGE_TEXTURE, x + 1, y + 1, (float)10, (float)yOffset + 10, width - 2, height - 2, 180 - 20, 80 - 20, 180, 160);
         }
 
     }
 
     @Override
     public void renderTooltip(Consumer<List<Component>> consumer) {
-        if (this.isHoveredOrFocused()) {
+        if (this.isHighlighted()) {
             String key = isUpPage ? "tooltip.tacz.page.previous" : "tooltip.tacz.page.next";
             consumer.accept(Collections.singletonList(Component.translatable(key)));
         }

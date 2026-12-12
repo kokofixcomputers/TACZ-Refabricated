@@ -17,7 +17,7 @@ public final class GuiTextureHelper {
                 if (sw[col] > 0 && sh[row] > 0) {
                     for (int oy = 0; oy < dh[row]; oy += sh[row]) {
                         for (int ox = 0; ox < dw[col]; ox += sw[col]) {
-                            graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, texture, dx + ox, dy + oy, (float)sx, (float)sy, Math.min(sw[col], dw[col] - ox), Math.min(sh[row], dh[row] - oy), 256, 256);
+                            graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, texture, dx + ox, dy + oy, (float)sx, (float)sy, Math.min(sw[col], dw[col] - ox), Math.min(sh[row], dh[row] - oy), 256, 256);
                         }
                     }
                 }

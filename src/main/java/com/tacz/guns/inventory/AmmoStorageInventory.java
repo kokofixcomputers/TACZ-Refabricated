@@ -263,7 +263,7 @@ public class AmmoStorageInventory implements IItemHandler {
     /**
      * Restores saved stock, including excess capacity, without invoking world updates.
      */
-    public void load(ListTag list, HolderLookup.Provider registries) {
+    public void load(ListTag list, net.minecraft.core.HolderGetter.Provider registries) {
         Arrays.fill(entries, null);
         BitSet seenSlots = new BitSet(entries.length);
         for (int i = 0; i < list.size(); i++) {

@@ -127,7 +127,7 @@ public class RenderCrosshairEvent {
         Identifier location = CrosshairType.getTextureLocation(RenderConfig.CROSSHAIR_TYPE.get());
         float x = width / 2f - 8;
         float y = height / 2f - 8;
-        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, location, (int) x, (int) y, (float)0, (float)0, 16, 16, 16, 16);
+        graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, location, (int) x, (int) y, (float)0, (float)0, 16, 16, 16, 16);
     }
 
     private static void renderHitMarker(GuiGraphicsExtractor graphics, Window window) {
@@ -158,10 +158,10 @@ public class RenderCrosshairEvent {
                 ? net.minecraft.util.ARGB.colorFromFloat(alpha, 1f, 0f, 0f)
                 : net.minecraft.util.ARGB.colorFromFloat(alpha, 1f, 1f, 1f);
 
-        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, HIT_ICON, (int) (x - offset), (int) (y - offset), (float)0, (float)0, 8, 8, 16, 16, tint);
-        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, HIT_ICON, (int) (x + 8 + offset), (int) (y - offset), (float)8, (float)0, 8, 8, 16, 16, tint);
-        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, HIT_ICON, (int) (x - offset), (int) (y + 8 + offset), (float)0, (float)8, 8, 8, 16, 16, tint);
-        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, HIT_ICON, (int) (x + 8 + offset), (int) (y + 8 + offset), (float)8, (float)8, 8, 8, 16, 16, tint);
+        graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, HIT_ICON, (int) (x - offset), (int) (y - offset), (float)0, (float)0, 8, 8, 16, 16, tint);
+        graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, HIT_ICON, (int) (x + 8 + offset), (int) (y - offset), (float)8, (float)0, 8, 8, 16, 16, tint);
+        graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, HIT_ICON, (int) (x - offset), (int) (y + 8 + offset), (float)0, (float)8, 8, 8, 16, 16, tint);
+        graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, HIT_ICON, (int) (x + 8 + offset), (int) (y + 8 + offset), (float)8, (float)8, 8, 8, 16, 16, tint);
     }
 
     public static void markHitTimestamp() {

@@ -124,7 +124,7 @@ public class CreativePackFilters {
         if (selected != null && !groupedItems.containsKey(selected)) {
             selections.remove(tab);
         }
-        packScroll = Mth.clamp(packScroll, 0, maxScroll());
+        packScroll = Math.clamp(packScroll, 0, maxScroll());
         updateButtons();
         applyFilter();
     }
@@ -133,7 +133,8 @@ public class CreativePackFilters {
         currentTab = null;
         sourceItems = null;
         buttons.forEach(button -> button.setOption(null));
-        previousButton.visible = nextButton.visible = false;
+        previousButton.setVisible(false);
+        nextButton.setVisible(false);
         previousButton.active = nextButton.active = false;
     }
 
@@ -201,7 +202,7 @@ public class CreativePackFilters {
     }
 
     private void scrollPacks(int delta) {
-        packScroll = Mth.clamp(packScroll + delta, 0, maxScroll());
+        packScroll = Math.clamp(packScroll + delta, 0, maxScroll());
         updateButtons();
     }
 
@@ -211,7 +212,8 @@ public class CreativePackFilters {
             int optionIndex = packScroll + i;
             buttons.get(i).setOption(optionIndex < options.size() ? options.get(optionIndex) : null);
         }
-        previousButton.visible = nextButton.visible = maxScroll() > 0;
+        previousButton.setVisible(maxScroll() > 0);
+        nextButton.setVisible(maxScroll() > 0);
         previousButton.active = packScroll > 0;
         nextButton.active = packScroll < maxScroll();
     }
@@ -254,7 +256,7 @@ public class CreativePackFilters {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        protected void extractContents(GuiGraphicsExtractor graphics) {
             if (option == null) {
                 return;
             }
@@ -264,13 +266,13 @@ public class CreativePackFilters {
             int sourceWidth = selected ? 35 : 30;
             // Both sprites are 35x27; the unselected tab has five transparent columns on the right.
             // Crop only the flat center to preserve the borders and the selected tab's panel join.
-            graphics.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, background, 35, 27, 0, 0,
+            graphics.blitSprite(net.minecraft.client.gui.GuiPipeline.TEXTURED, background, 35, 27, 0, 0,
                     getX(), getY(), backgroundWidth - 3, TAB_HEIGHT);
-            graphics.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, background, 35, 27, sourceWidth - 3, 0,
+            graphics.blitSprite(net.minecraft.client.gui.GuiPipeline.TEXTURED, background, 35, 27, sourceWidth - 3, 0,
                     getX() + backgroundWidth - 3, getY(), 3, TAB_HEIGHT);
             if (option.logo() != null) {
                 // UVs cover the full image, independently of its pixel dimensions.
-                graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, option.logo(), getX() + 8, getY() + 5, 0f, 0f, 16, 16, 16, 16);
+                graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, option.logo(), getX() + 8, getY() + 5, 0f, 0f, 16, 16, 16, 16);
             } else {
                 graphics.item(option.icon(), getX() + 8, getY() + 5);
             }

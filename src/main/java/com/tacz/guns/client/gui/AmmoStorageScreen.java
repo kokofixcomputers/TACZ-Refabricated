@@ -26,12 +26,14 @@ public class AmmoStorageScreen extends AbstractContainerScreen<AmmoStorageMenu> 
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         int storageHeight = CONTAINER_ROWS * 18 + 17 + AmmoStorageMenu.STATUS_HEIGHT;
-        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, CONTAINER_LOCATION, leftPos, topPos, (float)0, (float)0, imageWidth, 17, 256, 256);
-        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, CONTAINER_LOCATION, leftPos, topPos + 17, (float)0.0F, (float)7.0F, imageWidth, AmmoStorageMenu.STATUS_HEIGHT, imageWidth, 1, 256, 256);
-        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, CONTAINER_LOCATION, leftPos, topPos + 17 + AmmoStorageMenu.STATUS_HEIGHT, (float)0, (float)17, imageWidth, CONTAINER_ROWS * 18, 256, 256);
-        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, CONTAINER_LOCATION, leftPos, topPos + storageHeight, (float)0, (float)126, imageWidth, 96, 256, 256);
+        graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, CONTAINER_LOCATION, leftPos, topPos, (float)0, (float)0, imageWidth, 17, 256, 256);
+        graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, CONTAINER_LOCATION, leftPos, topPos + 17, (float)0.0F, (float)7.0F, imageWidth, AmmoStorageMenu.STATUS_HEIGHT, imageWidth, 1, 256, 256);
+        graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, CONTAINER_LOCATION, leftPos, topPos + 17 + AmmoStorageMenu.STATUS_HEIGHT, (float)0, (float)17, imageWidth, CONTAINER_ROWS * 18, 256, 256);
+        graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, CONTAINER_LOCATION, leftPos, topPos + storageHeight, (float)0, (float)126, imageWidth, 96, 256, 256);
         renderCapacity(graphics);
         var entries = menu.getEntries();
         for (int i = 0; i < entries.size(); i++) {
@@ -50,12 +52,11 @@ public class AmmoStorageScreen extends AbstractContainerScreen<AmmoStorageMenu> 
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-    }
-
-    @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        // the real slots draw their own tooltips; these two areas aren't slots
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         if (isHovering(8, 17, 160, 21, mouseX, mouseY)) {
             graphics.setComponentTooltipForNextFrame(font, List.of(
                     Component.translatable("gui.tacz.ammo_storage.capacity_detail", menu.getUsedStacks(), menu.getCapacityStacks()),
@@ -66,14 +67,12 @@ public class AmmoStorageScreen extends AbstractContainerScreen<AmmoStorageMenu> 
         int cell = getVirtualCell(mouseX, mouseY);
         if (cell >= 0 && cell < menu.getEntries().size() && menu.getCarried().isEmpty()) {
             AmmoStorageEntry entry = menu.getEntries().get(cell);
-            var tooltip = new ArrayList<>(getTooltipFromContainerItem(entry.sample()));
+            var tooltip = new ArrayList<>(getTooltipFromItem(minecraft, entry.sample()));
             tooltip.add(Component.translatable("gui.tacz.ammo_storage.count", entry.count()).withStyle(ChatFormatting.GRAY));
             tooltip.add(Component.translatable("gui.tacz.ammo_storage.remaining", entry.remainingCapacity())
                     .withStyle(entry.remainingCapacity() == 0 ? ChatFormatting.RED : ChatFormatting.GRAY));
             graphics.setTooltipForNextFrame(font, tooltip, entry.sample().getTooltipImage(),/* entry.sample(),*/ mouseX, mouseY);
-            return;
         }
-        super.extractTooltip(graphics, mouseX, mouseY);
     }
 
     @Override
@@ -81,10 +80,10 @@ public class AmmoStorageScreen extends AbstractContainerScreen<AmmoStorageMenu> 
         double mouseX = event.x(), mouseY = event.y();
         int button = event.button();
         int cell = getVirtualCell(mouseX, mouseY);
-        if (cell >= 0 && (button == 0 || button == 1)) {
+        if (cell >= 0 && (button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT || button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT)) {
             int entryId = cell < menu.getEntries().size() ? menu.getEntries().get(cell).id() : -1;
             AmmoStorageMenu.Action action = minecraft.hasShiftDown() ? AmmoStorageMenu.Action.QUICK_MOVE
-                    : button == 1 ? AmmoStorageMenu.Action.PICKUP_HALF : AmmoStorageMenu.Action.PICKUP;
+                    : button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT ? AmmoStorageMenu.Action.PICKUP_HALF : AmmoStorageMenu.Action.PICKUP;
             ClientPlayNetworking.send(new ClientMessageAmmoStorageClick(menu.containerId, entryId, action));
             virtualClickButton = button;
             return true;

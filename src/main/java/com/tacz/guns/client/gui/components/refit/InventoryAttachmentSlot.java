@@ -33,7 +33,7 @@ public class InventoryAttachmentSlot extends Button implements IStackTooltip {
 
     @Override
     public void renderTooltip(Consumer<ItemStack> consumer) {
-        if (this.isHoveredOrFocused()) {
+        if (this.isHighlighted()) {
             ItemStack item = getItemStack();
             if (!item.isEmpty()) {
                 consumer.accept(item);
@@ -42,13 +42,13 @@ public class InventoryAttachmentSlot extends Button implements IStackTooltip {
     }
 
     @Override
-    protected void extractContents(@Nonnull GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
+    protected void extractContents(@Nonnull GuiGraphicsExtractor graphics) {
 
         int x = getX(), y = getY();
-        if (isHoveredOrFocused()) {
-            graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, GunRefitScreen.SLOT_TEXTURE, x, y, (float)0, (float)0, width, height, 18, 18);
+        if (isHighlighted()) {
+            graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, GunRefitScreen.SLOT_TEXTURE, x, y, (float)0, (float)0, width, height, 18, 18);
         } else {
-            graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, GunRefitScreen.SLOT_TEXTURE, x + 1, y + 1, (float)1, (float)1, width - 2, height - 2, 18, 18);
+            graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, GunRefitScreen.SLOT_TEXTURE, x + 1, y + 1, (float)1, (float)1, width - 2, height - 2, 18, 18);
         }
         graphics.item(getItemStack(), x + 1, y + 1);
 

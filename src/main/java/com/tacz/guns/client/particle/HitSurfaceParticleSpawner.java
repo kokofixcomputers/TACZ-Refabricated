@@ -1,6 +1,5 @@
 package com.tacz.guns.client.particle;
 
-import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.client.resource.pojo.display.ammo.HitSurfaceParticle;
@@ -11,7 +10,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleEngine;
-import net.minecraft.commands.arguments.ParticleArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -173,7 +171,7 @@ public final class HitSurfaceParticleSpawner {
         boolean hasArguments = trimmedName.split("\\s+", 2).length > 1;
         if (hasArguments) {
             try {
-                return ParticleArgument.readParticle(new StringReader(trimmedName), com.tacz.guns.client.util.ClientRegistryAccess.registries());
+                return com.tacz.guns.client.util.ClientRegistryAccess.parseParticle(trimmedName);
             } catch (CommandSyntaxException ignored) {
                 return null;
             }
@@ -199,7 +197,7 @@ public final class HitSurfaceParticleSpawner {
             return null;
         }
         try {
-            return ParticleArgument.readParticle(new StringReader(trimmedName), com.tacz.guns.client.util.ClientRegistryAccess.registries());
+            return com.tacz.guns.client.util.ClientRegistryAccess.parseParticle(trimmedName);
         } catch (CommandSyntaxException ignored) {
             return null;
         }

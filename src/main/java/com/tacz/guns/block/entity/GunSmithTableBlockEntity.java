@@ -5,7 +5,6 @@ import com.tacz.guns.init.ModBlocks;
 import com.tacz.guns.inventory.GunSmithTableMenu;
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
@@ -86,7 +85,7 @@ public class GunSmithTableBlockEntity extends BlockEntity implements ExtendedMen
         }
     }
 
-    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+    public CompoundTag getUpdateTag(net.minecraft.core.HolderGetter.Provider provider) {
         return saveWithoutMetadata(provider);
     }
 }

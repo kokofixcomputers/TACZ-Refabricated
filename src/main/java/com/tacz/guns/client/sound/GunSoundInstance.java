@@ -6,7 +6,6 @@ import net.minecraft.client.resources.sounds.AbstractSoundInstance;
 import net.minecraft.client.resources.sounds.EntityBoundSoundInstance;
 import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.client.sounds.SoundManager;
-import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
@@ -62,15 +61,15 @@ public class GunSoundInstance extends AbstractSoundInstance {
     }
 
     @Override
-    public WeighedSoundEvents getOrResolve(SoundManager manager) {
-        WeighedSoundEvents events = super.getOrResolve(manager);
+    public boolean resolveAndSelectSound(SoundManager manager) {
+        boolean resolved = super.resolveAndSelectSound(manager);
         if (this.useTaczSound && this.registryName != null) {
             this.redirectedSound = new TaczSound(this.registryName, TACZ_SOUND_LISTER.idToFile(this.registryName), super.getSound());
             this.sound = this.redirectedSound;
         } else {
             this.redirectedSound = null;
         }
-        return events;
+        return resolved;
     }
 
     @Override

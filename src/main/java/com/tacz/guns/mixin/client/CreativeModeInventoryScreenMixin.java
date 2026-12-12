@@ -55,7 +55,7 @@ public abstract class CreativeModeInventoryScreenMixin extends AbstractContainer
     }
 
     @Inject(method = "extractRenderState", at = @At("HEAD"))
-    private void tacz$updatePackFilters(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+    private void tacz$updatePackFilters(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (tacz$packFilters != null) {
             tacz$packFilters.updateTab(selectedTab, false);
         }

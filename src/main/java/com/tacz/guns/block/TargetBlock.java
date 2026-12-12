@@ -1,5 +1,6 @@
 package com.tacz.guns.block;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import com.mojang.authlib.properties.PropertyMap;
 import com.mojang.serialization.MapCodec;
 import com.tacz.guns.advancement.TargetHitTrigger;
@@ -53,7 +54,7 @@ public class TargetBlock extends BaseEntityBlock {
     public static final VoxelShape BOX_UPPER_Z = Block.box(2, 0, 6, 14, 16, 10);
 
     public TargetBlock() {
-        super(com.tacz.guns.init.ModProps.block().sound(SoundType.WOOD).strength(2.0F, 3.0F).noOcclusion().pushReaction(PushReaction.POPPED));
+        super(com.tacz.guns.init.ModProps.block().sound(BlockSoundSets.WOOD).strength(2.0F, 3.0F).noOcclusion().pushReaction(PushReaction.POPPED));
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(HALF, DoubleBlockHalf.LOWER).setValue(STAND, true).setValue(OUTPUT_POWER, 0));
     }
 
@@ -79,7 +80,7 @@ public class TargetBlock extends BaseEntityBlock {
             distance = Math.max(y, z);
         }
         // 离开中心 0.25 单位就是最低分？
-        double percent = Mth.clamp((0.25 - distance) / 0.25, 0, 1);
+        double percent = Math.clamp((0.25 - distance) / 0.25, 0, 1);
         return Math.max(1, Mth.ceil(15 * percent));
     }
 

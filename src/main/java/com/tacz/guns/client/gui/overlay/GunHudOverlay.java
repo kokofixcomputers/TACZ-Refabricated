@@ -50,7 +50,7 @@ public class GunHudOverlay implements HudElement {
     public static final GunHudOverlay INSTANCE = new GunHudOverlay();
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, @NotNull DeltaTracker deltaTracker) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         int width = graphics.guiWidth();
         int height = graphics.guiHeight();
         if (!RenderConfig.GUN_HUD_ENABLE.get()) {
@@ -160,7 +160,7 @@ public class GunHudOverlay implements HudElement {
             }
         }
         // 渲染枪械图标
-        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, hudTexture, width - 117, height - 44, (float)0, (float)0, 39, 13, 39, 13);
+        graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, hudTexture, width - 117, height - 44, (float)0, (float)0, 39, 13, 39, 13);
 
         // 渲染开火模式图标
         FireMode fireMode = IGun.getMainHandFireMode(player);
@@ -169,7 +169,7 @@ public class GunHudOverlay implements HudElement {
             case BURST -> BURST;
             default -> SEMI;
         };
-        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, fireModeTexture, (int) (width - 68.5 + mc.font.width(currentAmmoCountText) * 1.5), height - 38, (float)0, (float)0, 10, 10, 10, 10);
+        graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, fireModeTexture, (int) (width - 68.5 + mc.font.width(currentAmmoCountText) * 1.5), height - 38, (float)0, (float)0, 10, 10, 10, 10);
     }
 
     private static void handleCacheCount(LocalPlayer player, ItemStack stack, GunData gunData, IGun iGun) {

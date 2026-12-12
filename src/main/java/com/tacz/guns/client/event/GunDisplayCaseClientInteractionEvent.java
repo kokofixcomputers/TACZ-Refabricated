@@ -19,7 +19,7 @@ public class GunDisplayCaseClientInteractionEvent {
     public static void onUseKey(InputEvent.Key event) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (player == null || player.isSpectator() || event.getAction() != InputConstants.PRESS || !minecraft.options.keyUse.matches(new net.minecraft.client.input.KeyEvent(event.getKey(), event.getScanCode(), 0))) {
+        if (player == null || player.isSpectator() || event.getAction() != InputConstants.PRESS || !minecraft.options.keyUse.matches(new net.minecraft.client.input.KeyEvent(event.getKey(), event.getScanCode(), 0, false))) {
             return;
         }
         if (!player.getMainHandItem().isEmpty() || player.isShiftKeyDown()) {

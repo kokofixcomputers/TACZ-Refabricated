@@ -16,18 +16,30 @@ import com.tacz.guns.entity.EntityKineticBullet;
 import com.tacz.guns.entity.TargetMinecart;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 
 @Environment(EnvType.CLIENT)
 public class ModEntitiesRender {
     public static void registerEntityRenderers() {
-        EntityRendererRegistry.register(EntityKineticBullet.TYPE, EntityBulletRenderer::new);
-        EntityRendererRegistry.register(TargetMinecart.TYPE, TargetMinecartRenderer::new);
-        BlockEntityRenderers.register(GunSmithTableBlockEntity.TYPE, GunSmithTableRenderer::new);
-        BlockEntityRenderers.register(TargetBlockEntity.TYPE, TargetRenderer::new);
-        BlockEntityRenderers.register(StatueBlockEntity.TYPE, StatueRenderer::new);
-        BlockEntityRenderers.register(GunPegboardBlockEntity.TYPE, GunPegboardRenderer::new);
-        BlockEntityRenderers.register(GunDisplayCaseBlockEntity.TYPE, GunDisplayCaseRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, EntityKineticBullet.TYPE, EntityBulletRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, TargetMinecart.TYPE, TargetMinecartRenderer::new);
+        blockEntity(GunSmithTableBlockEntity.TYPE, GunSmithTableRenderer::new);
+        blockEntity(TargetBlockEntity.TYPE, TargetRenderer::new);
+        blockEntity(StatueBlockEntity.TYPE, StatueRenderer::new);
+        blockEntity(GunPegboardBlockEntity.TYPE, GunPegboardRenderer::new);
+        blockEntity(GunDisplayCaseBlockEntity.TYPE, GunDisplayCaseRenderer::new);
+    }
+
+    private static <T extends BlockEntity, S extends BlockEntityRenderState> void blockEntity(
+            BlockEntityType<T> type, BlockEntityRendererProvider<T, S> renderer) {
+        Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER,
+                BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type), renderer);
     }
 }

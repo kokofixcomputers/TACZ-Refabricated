@@ -1,7 +1,6 @@
 package com.tacz.guns.client.resource.index;
 
 import com.google.common.base.Preconditions;
-import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.client.model.BedrockAmmoModel;
@@ -15,7 +14,6 @@ import com.tacz.guns.resource.pojo.AmmoIndexPOJO;
 import com.tacz.guns.util.ColorHex;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
-import net.minecraft.commands.arguments.ParticleArgument;
 import net.minecraft.resources.Identifier;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
@@ -235,7 +233,7 @@ public class ClientAmmoIndex {
                 AmmoParticle particle = display.getParticle();
                 String name = particle.getName();
                 if (StringUtils.isNoneBlank()) {
-                    particle.setParticleOptions(ParticleArgument.readParticle(new StringReader(name), Minecraft.getInstance().level.registryAccess()));
+                    particle.setParticleOptions(com.tacz.guns.client.util.ClientRegistryAccess.parseParticle(name));
                     Preconditions.checkArgument(particle.getCount() > 0, "particle count must be greater than 0");
                     Preconditions.checkArgument(particle.getLifeTime() > 0, "particle life time must be greater than 0");
                     index.particle = particle;

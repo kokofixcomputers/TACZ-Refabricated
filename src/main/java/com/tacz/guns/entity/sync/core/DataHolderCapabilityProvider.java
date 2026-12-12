@@ -74,7 +74,7 @@ public class DataHolderCapabilityProvider implements Component {
     @Override
     public void readData(@NotNull ValueInput input) {
         input.read("DataHolder", CompoundTag.CODEC).ifPresent(wrapper ->
-                deserializeNBT(input.lookup(), wrapper.getListOrEmpty("DataHolder")));
+                deserializeNBT(provider(), wrapper.getListOrEmpty("DataHolder")));
     }
 
     @Override

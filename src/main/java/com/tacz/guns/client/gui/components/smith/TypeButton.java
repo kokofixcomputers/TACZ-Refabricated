@@ -20,13 +20,13 @@ public class TypeButton extends Button {
     }
 
     @Override
-    protected void extractContents(@NotNull GuiGraphicsExtractor gui, int pMouseX, int pMouseY, float pPartialTick) {
+    protected void extractContents(@NotNull GuiGraphicsExtractor gui) {
 
-        int vOffset = isHoveredOrFocused() ? 204 + this.height : 204;
+        int vOffset = isHighlighted() ? 204 + this.height : 204;
         if (isSelected) {
-            gui.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, this.getX(), this.getY(), (float)0, (float)vOffset, this.width, this.height, 256, 256);
+            gui.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, TEXTURE, this.getX(), this.getY(), (float)0, (float)vOffset, this.width, this.height, 256, 256);
         } else {
-            gui.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, this.getX(), this.getY(), (float)26, (float)vOffset, this.width, this.height, 256, 256);
+            gui.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, TEXTURE, this.getX(), this.getY(), (float)26, (float)vOffset, this.width, this.height, 256, 256);
         }
 
         gui.item(this.stack, this.getX() + 4, this.getY() + 5);

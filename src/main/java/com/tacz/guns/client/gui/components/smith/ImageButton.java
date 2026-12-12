@@ -22,7 +22,7 @@ public class ImageButton extends Button {
     }
 
     @Override
-    protected void extractContents(@NotNull GuiGraphicsExtractor gui, int pMouseX, int pMouseY, float pPartialTick) {
+    protected void extractContents(@NotNull GuiGraphicsExtractor gui) {
         this.renderTexture(gui, this.resourceLocation, this.getX(), this.getY(), this.xTexStart, this.yTexStart, this.yDiffTex, this.width, this.height, 256, 256);
     }
 
@@ -30,10 +30,10 @@ public class ImageButton extends Button {
         int i = pVOffset;
         if (!this.isActive()) {
             i = pVOffset + pTextureDifference * 2;
-        } else if (this.isHoveredOrFocused()) {
+        } else if (this.isHighlighted()) {
             i = pVOffset + pTextureDifference;
         }
 
-        pGuiGraphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, pTexture, pX, pY, (float)(float)pUOffset, (float)(float)i, pWidth, pHeight, pTextureWidth, pTextureHeight);
+        pGuiGraphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, pTexture, pX, pY, (float)(float)pUOffset, (float)(float)i, pWidth, pHeight, pTextureWidth, pTextureHeight);
     }
 }

@@ -2,15 +2,15 @@ package com.tacz.guns.config;
 
 import com.electronwill.nightconfig.core.file.CommentedFileConfig;
 import com.tacz.guns.GunMod;
-import fuzs.forgeconfigapiport.fabric.api.v5.ConfigRegistry;
-import fuzs.forgeconfigapiport.fabric.api.v5.ConfigRegistry;
-import net.neoforged.fml.config.ConfigTracker;
-import net.neoforged.fml.config.ModConfig;
+import fuzs.forgeconfigapiport.fabric.api.v6.ConfigRegistry;
+import fuzs.forgeconfigapiport.fabric.api.v6.ConfigRegistry;
+import fuzs.forgeconfigapiport.fabric.fml.config.ConfigTracker;
+import fuzs.forgeconfigapiport.fabric.fml.config.ModConfig;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 public class PreLoadConfig {
     public static void init() {
-        ConfigRegistry.INSTANCE.register(GunMod.MOD_ID, ModConfig.Type.COMMON, spec, "tacz-pre.toml");
+        ConfigRegistry.INSTANCE.register(GunMod.MOD_ID, ModConfig.Type.LOCAL, spec, "tacz-pre.toml");
     }
 
     private static ModConfigSpec spec;
@@ -28,9 +28,9 @@ public class PreLoadConfig {
     }
 
 //    public static PreLoadModConfig getModConfig() {
-//        var c = new PreLoadModConfig(ModConfig.Type.COMMON, spec, GunMod.MOD_ID, "tacz-pre.toml");
+//        var c = new PreLoadModConfig(ModConfig.Type.LOCAL, spec, GunMod.MOD_ID, "tacz-pre.toml");
 //        // 从 ConfigTracker 中移除，防止从默认文件夹重复加载
-//        ConfigTracker.INSTANCE.configSets().get(ModConfig.Type.COMMON).remove(c);
+//        ConfigTracker.INSTANCE.configSets().get(ModConfig.Type.LOCAL).remove(c);
 //        ConfigTracker.INSTANCE.fileMap().remove(c.getFileName(), c);
 //        return c;
 //    }

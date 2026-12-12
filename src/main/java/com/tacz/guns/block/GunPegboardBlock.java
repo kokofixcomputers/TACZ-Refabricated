@@ -1,5 +1,6 @@
 package com.tacz.guns.block;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -57,7 +58,7 @@ public class GunPegboardBlock extends BaseEntityBlock {
     }
 
     public GunPegboardBlock(boolean glowing) {
-        this(glowing, com.tacz.guns.init.ModProps.block().mapColor(MapColor.METAL).sound(SoundType.METAL)
+        this(glowing, com.tacz.guns.init.ModProps.block().mapColor(MapColor.METAL).sound(BlockSoundSets.METAL)
                 .strength(5.0F, 6.0F).noOcclusion().lightLevel(state -> glowing ? 10 : 0).pushReaction(PushReaction.POPPED));
     }
 

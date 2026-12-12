@@ -38,10 +38,10 @@ public class ClothConfigScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NotNull GuiGraphicsExtractor gui, int pMouseX, int pMouseY, float pPartialTick) {
-        this.extractBackground(gui, pMouseX, pMouseY, pPartialTick);
+    public void extractRenderState(@NotNull GuiGraphicsExtractor gui) {
+        this.extractBackground(gui);
         this.message.visitLines(net.minecraft.client.gui.TextAlignment.CENTER, this.width / 2, 80, 9, gui.textRenderer());
-        super.extractRenderState(gui, pMouseX, pMouseY, pPartialTick);
+        super.extractRenderState(gui);
     }
 
     private void openUrl(String url) {

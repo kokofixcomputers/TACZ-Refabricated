@@ -566,8 +566,10 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
     }
 
     @Override
-    public void extractRenderState(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(@NotNull GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        super.extractRenderState(graphics);
         drawModCenteredString(graphics, font, Component.translatable("gui.tacz.gun_smith_table.preview"), leftPos + 108, topPos + 5, 0x555555);
         if (!this.emptyByHandFilterMessage.isEmpty()) {
             int hintY = this.emptyByHandFilterMessageY;
@@ -773,17 +775,17 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
     }
 
     @Override
-    protected void extractLabels(@NotNull GuiGraphicsExtractor gui, int mouseX, int mouseY) {
+    protected void extractLabels(@NotNull GuiGraphicsExtractor gui) {
     }
 
     @Override
-    public void extractBackground(@NotNull GuiGraphicsExtractor gui, int mouseX, int mouseY, float partialTick) {
-        gui.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, SIDE, leftPos, topPos, (float)0, (float)0, 134, 187, 256, 256);
+    public void extractBackground(@NotNull GuiGraphicsExtractor gui) {
+        gui.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, SIDE, leftPos, topPos, (float)0, (float)0, 134, 187, 256, 256);
         if (!this.emptyByHandFilterMessage.isEmpty()) {
             // Reuse the ingredient panel's frame as one panel without interior dividers.
             GuiTextureHelper.blitNineSliced(gui, TEXTURE, leftPos + 136, topPos, 208, this.imageHeight + 1, 4, 96, 107, 112, 19);
         } else {
-            gui.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos + 136, topPos + 27, (float)0, (float)0, 208, 160, 256, 256);
+            gui.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, TEXTURE, leftPos + 136, topPos + 27, (float)0, (float)0, 208, 160, 256, 256);
         }
     }
 

@@ -39,15 +39,15 @@ public abstract class InputEvent extends BaseEvent {
         }
 
         public boolean isAttack() {
-            return this.button == 0;
+            return this.button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT;
         }
 
         public boolean isUseItem() {
-            return this.button == 1;
+            return this.button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT;
         }
 
         public boolean isPickBlock() {
-            return this.button == 2;
+            return this.button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_MIDDLE;
         }
 
         public KeyMapping getKeyMapping() {

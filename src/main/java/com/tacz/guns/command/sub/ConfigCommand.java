@@ -1,8 +1,7 @@
 package com.tacz.guns.command.sub;
 
-import cn.sh1rocu.tacz.util.neoforge.EnumArgument;
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.BoolArgumentType;
+import net.minecraft.commands.arguments.BooleanArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.tacz.guns.config.sync.SyncConfig;
@@ -17,14 +16,14 @@ public class ConfigCommand {
 
     public static LiteralArgumentBuilder<CommandSourceStack> get() {
         var config = Commands.literal(CONFIG_NAME);
-        var configKey = Commands.argument(KEY, EnumArgument.enumArgument(ConfigKey.class));
-        var state = Commands.argument(ENABLE, BoolArgumentType.bool());
+        var configKey = Commands.argument(KEY, ConfigKeyArgument.configKey());
+        var state = Commands.argument(ENABLE, BooleanArgument.bool());
         return config.then(configKey.then(state.executes(ConfigCommand::setConfig)));
     }
 
     private static int setConfig(CommandContext<CommandSourceStack> context) {
         ConfigKey key = context.getArgument(KEY, ConfigKey.class);
-        boolean state = BoolArgumentType.getBool(context, ENABLE);
+        boolean state = BooleanArgument.getBool(context, ENABLE);
 
         if (key == null) {
             return 0;

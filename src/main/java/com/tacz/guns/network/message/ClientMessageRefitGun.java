@@ -27,7 +27,7 @@ public record ClientMessageRefitGun(int attachmentSlotIndex, int gunSlotIndex,
     public static final StreamCodec<RegistryFriendlyByteBuf, ClientMessageRefitGun> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.INT, message -> message.attachmentSlotIndex,
             ByteBufCodecs.INT, message -> message.gunSlotIndex,
-            ByteBufCodecs.fromCodec(AttachmentType.CODEC), message -> message.attachmentType,
+            ByteBufCodecs.fromCodec(AttachmentType.CODEC, net.minecraft.nbt.NbtAccounter::defaultQuota), message -> message.attachmentType,
             ClientMessageRefitGun::new
     );
 

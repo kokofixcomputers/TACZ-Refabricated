@@ -29,7 +29,7 @@ import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -59,7 +59,7 @@ public class AmmoStorageBlock extends BaseEntityBlock {
     }
 
     public AmmoStorageBlock(int capacityStacks) {
-        this(capacityStacks, com.tacz.guns.init.ModProps.block().mapColor(MapColor.METAL).sound(SoundType.METAL).strength(2.0F).dynamicShape().pushReaction(PushReaction.POPPED));
+        this(capacityStacks, com.tacz.guns.init.ModProps.block().mapColor(MapColor.METAL).sound(BlockSoundSets.METAL).strength(2.0F).dynamicShape().pushReaction(PushReaction.POPPED));
     }
 
     public AmmoStorageBlock(int capacityStacks, Properties properties) {

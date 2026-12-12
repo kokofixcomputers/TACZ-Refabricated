@@ -80,9 +80,9 @@ public final class RenderHelper {
         boolean sleeve = player.isModelPartShown(hand == HumanoidArm.RIGHT
                 ? net.minecraft.world.entity.player.PlayerModelPart.RIGHT_SLEEVE : net.minecraft.world.entity.player.PlayerModelPart.LEFT_SLEEVE);
         if (hand == HumanoidArm.RIGHT) {
-            renderer.renderRightHand(matrixStack, collector, combinedLight, skin, sleeve);
+            renderer.submitRightHand(matrixStack, collector, combinedLight, skin, sleeve);
         } else {
-            renderer.renderLeftHand(matrixStack, collector, combinedLight, skin, sleeve);
+            renderer.submitLeftHand(matrixStack, collector, combinedLight, skin, sleeve);
         }
     }
 

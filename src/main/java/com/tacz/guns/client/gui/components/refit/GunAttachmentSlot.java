@@ -35,14 +35,14 @@ public class GunAttachmentSlot extends Button implements IStackTooltip {
 
     @Override
     public void renderTooltip(Consumer<ItemStack> consumer) {
-        if (this.isHoveredOrFocused() && !attachmentItem.isEmpty()) {
+        if (this.isHighlighted() && !attachmentItem.isEmpty()) {
             consumer.accept(attachmentItem);
         }
     }
 
     @Override
-    protected void extractContents(@NotNull GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
-        if (this.isHoveredOrFocused()) {
+    protected void extractContents(@NotNull GuiGraphicsExtractor graphics) {
+        if (this.isHighlighted()) {
             Font font = Minecraft.getInstance().font;
             int yOffset = this.getY() + 20;
             if (this.selected && !attachmentItem.isEmpty()) {
@@ -59,10 +59,10 @@ public class GunAttachmentSlot extends Button implements IStackTooltip {
         // 渲染外框
         int x = this.getX();
         int y = this.getY();
-        if (isHoveredOrFocused() || selected) {
-            graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, GunRefitScreen.SLOT_TEXTURE, x, y, (float)0, (float)0, width, height, GunRefitScreen.SLOT_SIZE, GunRefitScreen.SLOT_SIZE);
+        if (isHighlighted() || selected) {
+            graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, GunRefitScreen.SLOT_TEXTURE, x, y, (float)0, (float)0, width, height, GunRefitScreen.SLOT_SIZE, GunRefitScreen.SLOT_SIZE);
         } else {
-            graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, GunRefitScreen.SLOT_TEXTURE, x + 1, y + 1, (float)1, (float)1, width - 2, height - 2, GunRefitScreen.SLOT_SIZE, GunRefitScreen.SLOT_SIZE);
+            graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, GunRefitScreen.SLOT_TEXTURE, x + 1, y + 1, (float)1, (float)1, width - 2, height - 2, GunRefitScreen.SLOT_SIZE, GunRefitScreen.SLOT_SIZE);
         }
         // 渲染内部物品，或者空置时的icon
         this.attachmentItem = iGun.getAttachment(Minecraft.getInstance().level.registryAccess(), gunItem, type);
@@ -70,7 +70,7 @@ public class GunAttachmentSlot extends Button implements IStackTooltip {
             graphics.item(attachmentItem, x + 1, y + 1);
         } else {
             int xOffset = GunRefitScreen.getSlotTextureXOffset(gunItem, type);
-            graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, GunRefitScreen.ICONS_TEXTURE, x + 2, y + 2, (float)xOffset, (float)0, width - 4, height - 4, GunRefitScreen.ICON_UV_SIZE, GunRefitScreen.ICON_UV_SIZE, GunRefitScreen.getSlotsTextureWidth(), GunRefitScreen.ICON_UV_SIZE);
+            graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, GunRefitScreen.ICONS_TEXTURE, x + 2, y + 2, (float)xOffset, (float)0, width - 4, height - 4, GunRefitScreen.ICON_UV_SIZE, GunRefitScreen.ICON_UV_SIZE, GunRefitScreen.getSlotsTextureWidth(), GunRefitScreen.ICON_UV_SIZE);
         }
 
     }

@@ -9,7 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -43,13 +43,13 @@ public final class HitBlockEffectHandler {
         if (!canHearHitBlockStepSound(x, y, z)) {
             return;
         }
-        SoundType soundType = state.getSoundType();
-        SoundEvent stepSound = soundType.getStepSound();
-        if (!canPlayStepSound(level, stepSound)) {
+        BlockSoundSet soundType = state.getSounds(level);
+        SoundEvent stepSound = soundType.stepSound().map(net.minecraft.core.Holder::value).orElse(null);
+        if (stepSound == null || !canPlayStepSound(level, stepSound)) {
             return;
         }
-        float volume = soundType.getVolume() * 0.6F;
-        float pitch = soundType.getPitch() * (0.9F + level.getRandom().nextFloat() * 0.2F);
+        float volume = soundType.volume() * 0.6F;
+        float pitch = soundType.pitch() * (0.9F + level.getRandom().nextFloat() * 0.2F);
         level.playLocalSound(x, y, z, stepSound, SoundSource.BLOCKS, volume, pitch, false);
     }
 

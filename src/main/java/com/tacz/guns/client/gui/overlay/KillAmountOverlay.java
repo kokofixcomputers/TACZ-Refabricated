@@ -22,7 +22,7 @@ public class KillAmountOverlay implements HudElement {
     public static final KillAmountOverlay INSTANCE = new KillAmountOverlay();
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, @NotNull DeltaTracker deltaTracker) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         int width = graphics.guiWidth();
         int height = graphics.guiHeight();
 

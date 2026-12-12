@@ -1,7 +1,7 @@
 package com.tacz.guns.command.sub;
 
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.BoolArgumentType;
+import net.minecraft.commands.arguments.BooleanArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -17,13 +17,13 @@ public class OverwriteCommand {
 
     public static LiteralArgumentBuilder<CommandSourceStack> get() {
         LiteralArgumentBuilder<CommandSourceStack> reload = Commands.literal(OVERWRITE_NAME);
-        RequiredArgumentBuilder<CommandSourceStack, Boolean> enable = Commands.argument(ENABLE, BoolArgumentType.bool());
+        RequiredArgumentBuilder<CommandSourceStack, Boolean> enable = Commands.argument(ENABLE, BooleanArgument.bool());
         reload.then(enable.executes(OverwriteCommand::setOverwrite));
         return reload;
     }
 
     private static int setOverwrite(CommandContext<CommandSourceStack> context) {
-        boolean enable = BoolArgumentType.getBool(context, ENABLE);
+        boolean enable = BooleanArgument.getBool(context, ENABLE);
         PreLoadConfig.override.set(!enable);
         PreLoadConfig.override.save();
         if (context.getSource().getEntity() instanceof ServerPlayer serverPlayer) {

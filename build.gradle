@@ -33,7 +33,7 @@ dependencies {
 
     compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
 
-    implementation(include("cn.sh1rocu:simplebedrockmodel-fabric:2.6.4+mc26.3"))
+    implementation(include("cn.sh1rocu:simplebedrockmodel-fabric:2.6.4+mc26.4"))
     implementation(include("com.maydaymemory:mae:1.1.4")) {
         exclude group: 'com.google.code.findbugs', module: 'jsr305'
         exclude group: 'it.unimi.dsi', module: 'fastutil'
@@ -54,15 +54,15 @@ dependencies {
     implementation(include("org.ladysnake.cardinal-components-api:cardinal-components-entity:${cca_version}"))
     api "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${forgeconfigapiport_version}"
 
-    // Optional integrations with 26.3 builds (compile-only; runtime copies for dev testing)
-    compileOnly "maven.modrinth:cloth-config:26.3.161+fabric"
-    compileOnly "maven.modrinth:modmenu:21.0.3"
-    compileOnly "maven.modrinth:jei:31.25.0.136"
+    // Optional integrations with 26.4 builds (Carry On and Shoulder Surfing have none yet: their 26.3 jars, compile-only) (compile-only; runtime copies for dev testing)
+    compileOnly "maven.modrinth:cloth-config:26.4.162+fabric"
+    compileOnly "maven.modrinth:modmenu:22.0.0-rc.1"
+    compileOnly "maven.modrinth:jei:32.3.0.7"
     compileOnly "maven.modrinth:carry-on:2.12.2"
     compileOnly "maven.modrinth:shoulder-surfing-reloaded:26.3-5.3.1+fabric"
-    compileOnly "maven.modrinth:zoomify:2.17.2+mc26.3"
-    runtimeOnly "maven.modrinth:cloth-config:26.3.161+fabric"
-    runtimeOnly "maven.modrinth:modmenu:21.0.3"
+    compileOnly "maven.modrinth:zoomify:2.17.2+mc26.4"
+    runtimeOnly "maven.modrinth:cloth-config:26.4.162+fabric"
+    runtimeOnly "maven.modrinth:modmenu:22.0.0-rc.1"
 
     // Optional integrations (re-enable per-module once their 26.3 builds/APIs are wired):
     // JEI, REI, EMI, Cloth Config, ModMenu, Sodium, Iris, Carry On, Shoulder Surfing, Zoomify,

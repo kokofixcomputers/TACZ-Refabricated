@@ -35,7 +35,7 @@ public class InteractKeyTextOverlay implements HudElement {
     public static final InteractKeyTextOverlay INSTANCE = new InteractKeyTextOverlay();
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, @NotNull DeltaTracker deltaTracker) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         int width = graphics.guiWidth();
         int height = graphics.guiHeight();
 

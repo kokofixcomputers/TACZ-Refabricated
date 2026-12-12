@@ -1,5 +1,6 @@
 package com.tacz.guns.block;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import cn.sh1rocu.tacz.api.extension.IBlockExtension;
 import com.mojang.serialization.MapCodec;
 import com.tacz.guns.api.item.IGun;
@@ -35,7 +36,7 @@ public class StatueBlock extends BaseEntityBlock implements IBlockExtension {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
     public StatueBlock() {
-        super(com.tacz.guns.init.ModProps.block().sound(SoundType.STONE).strength(2.0F, 3.0F).noOcclusion().pushReaction(PushReaction.POPPED));
+        super(com.tacz.guns.init.ModProps.block().sound(BlockSoundSets.STONE).strength(2.0F, 3.0F).noOcclusion().pushReaction(PushReaction.POPPED));
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(HALF, DoubleBlockHalf.LOWER)
                 .setValue(FACING, Direction.NORTH)

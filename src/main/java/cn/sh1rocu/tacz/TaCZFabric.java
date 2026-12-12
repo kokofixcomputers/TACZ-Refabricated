@@ -1,7 +1,6 @@
 package cn.sh1rocu.tacz;
 
 import cn.sh1rocu.tacz.api.event.*;
-import cn.sh1rocu.tacz.util.neoforge.EnumArgument;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.api.event.common.GunFireEvent;
 import com.tacz.guns.api.event.server.AmmoHitBlockEvent;
@@ -22,11 +21,10 @@ import com.tacz.guns.network.NetworkHandler;
 import com.tacz.guns.network.message.handshake.AcknowledgeC2SPacket;
 import com.tacz.guns.network.message.handshake.SyncedEntityDataMappingS2CPacket;
 import com.tacz.guns.resource.CommonAssetsManager;
-import fuzs.forgeconfigapiport.fabric.api.v5.ConfigRegistry;
-import fuzs.forgeconfigapiport.fabric.api.v5.ModConfigEvents;
+import fuzs.forgeconfigapiport.fabric.api.v6.ConfigRegistry;
+import fuzs.forgeconfigapiport.fabric.api.v6.ModConfigEvents;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.command.v2.ArgumentTypeRegistry;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.Event;
@@ -45,7 +43,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
-import net.neoforged.fml.config.ModConfig;
+import fuzs.forgeconfigapiport.fabric.fml.config.ModConfig;
 import org.jetbrains.annotations.Nullable;
 
 import java.lang.ref.WeakReference;
@@ -74,8 +72,8 @@ public class TaCZFabric implements ModInitializer {
         // 确保配置文件加载，这个阶段将比标准的forge配置文件加载早
         PreLoadConfig.init();
 
-        ConfigRegistry.INSTANCE.register(GunMod.MOD_ID, ModConfig.Type.COMMON, CommonConfig.init());
-        ConfigRegistry.INSTANCE.register(GunMod.MOD_ID, ModConfig.Type.SERVER, ServerConfig.init());
+        ConfigRegistry.INSTANCE.register(GunMod.MOD_ID, ModConfig.Type.LOCAL, CommonConfig.init(), "tacz-common.toml");
+        ConfigRegistry.INSTANCE.register(GunMod.MOD_ID, ModConfig.Type.SYNCED, ServerConfig.init(), "tacz-server.toml");
         ConfigRegistry.INSTANCE.register(GunMod.MOD_ID, ModConfig.Type.CLIENT, ClientConfig.init());
 
         PayloadTypeRegistry.clientboundConfiguration().register(SyncedEntityDataMappingS2CPacket.TYPE, SyncedEntityDataMappingS2CPacket.STREAM_CODEC);
@@ -91,8 +89,8 @@ public class TaCZFabric implements ModInitializer {
         GunMod.setup();
         CommandRegistry.onServerStaring();
         CompatRegistry.onEnqueue();
-        ArgumentTypeRegistry.registerArgumentType(Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "enum_argument"), EnumArgument.class,
-                new EnumArgument.Info());
+        net.minecraft.core.Registry.register(net.minecraft.core.registries.BuiltInRegistries.COMMAND_ARGUMENT_TYPE,
+                Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "config_key"), com.tacz.guns.command.sub.ConfigKeyArgument.TYPE);
         if (FabricLoader.getInstance().getEnvironmentType() == EnvType.SERVER) {
             CommonLoadPack.loadGunPack();
         }

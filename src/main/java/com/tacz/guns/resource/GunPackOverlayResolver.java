@@ -53,7 +53,11 @@ public final class GunPackOverlayResolver {
 //                return specification.equals("[" + version + "]");
 //            }
             Version parsed = Version.parse(version);
-            return range.stream().anyMatch(p -> p.test(parsed));
+            if (range.stream().anyMatch(p -> p.test(parsed))) return true;
+            // 26.4 reads 26.3's pack data, so packs (and converter output) declaring 26.3 keep working
+            if (!version.equals("26.4") && !version.startsWith("26.4.")) return false;
+            Version previous = Version.parse("26.3");
+            return range.stream().anyMatch(p -> p.test(previous));
         } catch (VersionParsingException e) {
             throw new IllegalArgumentException("Invalid Minecraft version range: " + specification, e);
         }

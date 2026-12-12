@@ -86,6 +86,6 @@ public class GunRecoilPushData {
     }
 
     private double clampStrength(double strength) {
-        return Mth.clamp(strength, 0.0D, MAX_RECOIL_PUSH_STRENGTH);
+        return Math.clamp(strength, 0.0D, MAX_RECOIL_PUSH_STRENGTH);
     }
 }

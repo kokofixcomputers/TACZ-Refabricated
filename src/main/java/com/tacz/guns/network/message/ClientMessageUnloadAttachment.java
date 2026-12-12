@@ -25,7 +25,7 @@ public record ClientMessageUnloadAttachment(int gunSlotIndex,
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, ClientMessageUnloadAttachment> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.INT, message -> message.gunSlotIndex,
-            ByteBufCodecs.fromCodec(AttachmentType.CODEC), message -> message.attachmentType,
+            ByteBufCodecs.fromCodec(AttachmentType.CODEC, net.minecraft.nbt.NbtAccounter::defaultQuota), message -> message.attachmentType,
             ClientMessageUnloadAttachment::new
     );
 

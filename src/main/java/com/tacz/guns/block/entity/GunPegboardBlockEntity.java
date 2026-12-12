@@ -306,7 +306,7 @@ public class GunPegboardBlockEntity extends BlockEntity implements GunDisplayBlo
     }
 
     @Override
-    public CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(net.minecraft.core.HolderGetter.Provider registries) {
         CompoundTag tag = this.saveWithoutMetadata(registries);
         // 网络更新不能按结构镜像解释，客户端可能尚未收到对应的方块状态。
         tag.remove(SLOT_SHAPE_TAG);

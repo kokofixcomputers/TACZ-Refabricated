@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -92,7 +92,7 @@ public class GunDisplayCaseBlock extends BaseEntityBlock {
     );
 
     public GunDisplayCaseBlock() {
-        this(com.tacz.guns.init.ModProps.block().mapColor(MapColor.METAL).sound(SoundType.GLASS).strength(0.5F, 1200.0F).noOcclusion().pushReaction(PushReaction.POPPED));
+        this(com.tacz.guns.init.ModProps.block().mapColor(MapColor.METAL).sound(BlockSoundSets.GLASS).strength(0.5F, 1200.0F).noOcclusion().pushReaction(PushReaction.POPPED));
     }
 
     public GunDisplayCaseBlock(Properties properties) {

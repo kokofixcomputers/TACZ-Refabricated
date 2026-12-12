@@ -1,7 +1,6 @@
 package com.tacz.guns.mixin.client;
 
 import com.tacz.guns.client.event.RenderCrosshairEvent;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
@@ -14,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Hud.class)
 public class HudMixin {
     @Inject(method = "extractItemHotbar", at = @At("HEAD"), cancellable = true)
-    private void tacz$hotbar(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void tacz$hotbar(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         java.util.concurrent.atomic.AtomicBoolean cancelled = new java.util.concurrent.atomic.AtomicBoolean();
         com.tacz.guns.client.event.PreventsHotbarEvent.onRenderHotbarEvent(cancelled);
         if (cancelled.get()) {
@@ -23,7 +22,7 @@ public class HudMixin {
     }
 
     @Inject(method = "extractCrosshair", at = @At("HEAD"), cancellable = true)
-    private void tacz$crosshair(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
-        RenderCrosshairEvent.onRenderOverlay(graphics, Minecraft.getInstance().getWindow(), deltaTracker, ci);
+    private void tacz$crosshair(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        RenderCrosshairEvent.onRenderOverlay(graphics, Minecraft.getInstance().getWindow(), graphics.deltaTracker(), ci);
     }
 }
